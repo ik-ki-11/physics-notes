@@ -1,0 +1,17 @@
+{
+  "R_Mpc": 3811.9464422409606,
+  "T_star": 2973.384225,
+  "T_upper": 28.821773301167216,
+  "dark_per_baryon": 5.375670840787119,
+  "expansion_upper": 10.574857200941926,
+  "old_1p6_eV": 2.684164433937456e-33,
+  "old_X": 1.4084337322684982e-58,
+  "old_dust_ratio_upper": 1.1211790887939894e-118,
+  "old_full_ratio_upper": 5.076251394592745e-116,
+  "omega_gamma": 5.4648334211643463e-05,
+  "omega_lambda": 0.6834,
+  "photon_h2": 2.472975328714088e-05,
+  "recombination_ratio": 113271679.62092358,
+  "scatter_columns": "D1 D2 ratio geometry modulus_I err_plus err_minus refl bound",
+  "unit_eV": 1.67760277121091e-33
+}

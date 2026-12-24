@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [驻波的引力反馈够做暗物质吗？](geometry-matter/README.md)
+
+两支波分开算，反馈各自都是负的。让它们在同一个宇宙里振荡，合计却变成了正的。假如今天所需的暗物质有一百万份，主算例的反馈只贡献约 29 份。其余的能量从一开始就得有。
+
+把场本身算进去，有一组参数能同时通过本文的丰度、线性结构增长和微波背景透镜检验。把问题倒过来，只给有限的读数，又能推回多少物理？这篇研究随笔也做了一个从十一项测量开始的反推实验。结果限于文中模型，未经同行评议。
+
+[![两支波单独出现时反馈都为负，混合时交叉项能使总和变正](geometry-matter/figures/mixing-zh.png)](geometry-matter/README.md)
+
+[中文导读](geometry-matter/README.md) · [中文手稿](geometry-matter/paper-zh.pdf) · [English guide](geometry-matter/README.en.md) · [English PDF](geometry-matter/paper-en.pdf) · [离线实验](geometry-matter/explore.html) · [数据与复算](geometry-matter/DATA.md)
+
 ## [把物质的反馈算进去，−1/3 还在吗？](geometry-feedback/README.md)
 
 如果一份额外的引力刚好没有压强，能把它认作暗物质吗？让一束光穿过去试试。在一个能直接求解的轴对称宇宙里，二阶压强两次过零，光束聚焦的增量却分别只有同密度均匀尘埃预测的约 49% 和 61%。

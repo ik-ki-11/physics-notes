@@ -1,0 +1,13 @@
+# Versions used with CPython 3.13.5. Only NumPy and SciPy are needed to check the bundled results.
+numpy==2.5.5
+scipy==1.18.1
+# Core calculations and certified enclosures
+python-flint==0.9.0
+# Sky and particle comparisons. The upstream Fortran code is built separately.
+camb==2.0.5
+classy==3.4.5.0
+# Independent likelihood check (--verify)
+cobaya==3.6.2
+# Figures and manuscripts
+matplotlib==3.11.2
+typst==0.15.2
