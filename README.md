@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [把物质的反馈算进去，−1/3 还在吗？](geometry-feedback/README.md)
+
+如果一份额外的引力刚好没有压强，能把它认作暗物质吗？让一束光穿过去试试。在一个能直接求解的轴对称宇宙里，二阶压强两次过零，光束聚焦的增量却分别只有同密度均匀尘埃预测的约 49% 和 61%。
+
+这篇续作把场和辐射的反应算回引力方程，重算上篇的三粒子叠加态，再用两把不同长度的十字尺反推空间形变，检验红移和角直径距离。最后改变场的质量，追问哪些条件能让负压持续。结果限于文中的模型，未经同行评议。
+
+[![按膨胀率匹配的两种几何在某个红移上的平均角直径距离吻合到二阶，方向差异仍可见](geometry-feedback/figures/optics-zh.png)](geometry-feedback/README.md)
+
+[中文导读与复算](geometry-feedback/README.md) · [中文手稿](geometry-feedback/paper-zh.pdf) · [English guide](geometry-feedback/README.en.md) · [English PDF](geometry-feedback/paper-en.pdf) · [离线实验](geometry-feedback/explore.html)
+
 ## [从驻波到曲率，量子涨落能留下多少引力？](geometry-lab/README.md)
 
 换一把尺，空间里同一组曲率涨落竟然读不到了。换一个时刻，起初恰好满足宇宙学常数压强比例的几何项，在宇宙半径加倍后只剩初始密度的 3.31%。这两个现象各自从哪里来？
