@@ -1,0 +1,12 @@
+{
+  "cat_probability": 0.02662036633392484,
+  "cut_direct_sum_gap": 0.01847130871492375,
+  "degree_four_blind_radius": 1.376689376359502,
+  "max_polar_transfer_error": 1.4214296406578342e-11,
+  "mu_sound_4_to_6": 13.422617727800588,
+  "tail_at_min_tau": 3.4863528810461797e-62,
+  "tt_dust_energy_ratio_at_two": 0.19656778542689587,
+  "tuned_density_ratio_at_two": 0.03307029226626548,
+  "tuned_w_at_two": -0.0880486505510529,
+  "two_N_p_one_minus_p": 0.15547033458103485
+}

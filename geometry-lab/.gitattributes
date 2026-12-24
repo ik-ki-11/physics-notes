@@ -1,0 +1,3 @@
+*.pdf binary
+*.png binary
+figures/*.svg linguist-generated=true
