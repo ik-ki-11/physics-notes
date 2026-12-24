@@ -1,0 +1,8 @@
+# Keep compressed documents binary even when the opening pages contain only text.
+*.pdf binary
+*.zip binary
+*.png binary
+
+# The reproduction checks compare these files byte for byte.
+data/*.csv text eol=lf
+explore.html text eol=lf

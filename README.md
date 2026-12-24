@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [从散射零点能认出哪种弦态？](string-resonances/README.md)
+
+把一根开超弦激发到第六层。改变散射角，共振的贡献在五处消失。三个零点以前见过，两个是新的。只留下新的，竟然会给出负的耦合平方权重。补回第三层就见过的一个零点，自旋 7 的弦态与两个规范玻色子的相互作用强度就能定下来。
+
+这篇研究随笔把“不可分解的振动信息”放进开超弦的树图散射。先把质量表藏起来，从合成振幅里反推前十六层，再用三点和四点振幅核对同一个耦合。绝对质量和耦合的尺度仍需标定。未经同行评议。
+
+[![第六层的五个散射零点与相反螺旋度通道的自旋分解](string-resonances/figures/resonance-zh.png)](string-resonances/README.md)
+
+[中文导读](string-resonances/README.md) · [中文手稿](string-resonances/paper-zh.pdf) · [English guide](string-resonances/README.en.md) · [English PDF](string-resonances/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/string-resonances/experiment.zip) · [数据与复算](string-resonances/DATA.md)
+
 ## [只凭有限观测，能反推出引力方程吗？](gravity-from-data/README.md)
 
 假如望远镜只留下十三个距离，你能看出宇宙曾经加速吗？在文中的观测假设下，可以。可要是把手指按在已经测过的红移 0.706 上，两条历史却能给出完全相同的十三项预测，一条正在加速，另一条正在减速。
