@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>只凭有限观测，能反推出引力方程吗？</title>
+<style>
+:root{color-scheme:light dark;--ink:#133248;--hint:#526977;--sage:#006f69;--rust:#af4624;--flat:#f0f5f4;--paper:#fff;--rule:#d5e2e2;--band:#b4dcd5;--bg:#f5f7f5;--blue:#465d9b;}
+@media(prefers-color-scheme:dark){:root{--ink:#edf5f8;--hint:#bbcdd3;--sage:#63d3bc;--rust:#ffa17c;--flat:#192f37;--paper:#12252b;--rule:#354d57;--band:#245b53;--bg:#0d1a1e;--blue:#abbdfa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1090px;margin:auto;padding:32px clamp(14px,4vw,45px)}
+h1,h2,p,figure{margin:0}
+header,.between,.tabs,.legend,.links{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+.kicker,output,.section,.tag,.note,.caption,footer,button{font-size:14px}
+.kicker,.tag{font-weight:650;color:var(--sage);letter-spacing:.05em}
+h1{font-family:Georgia,"Songti SC",SimSun,serif;line-height:1.25;font-size:clamp(24px,4.4vw,42px);margin:12px 0 18px}
+button,input{font-family:inherit;color:inherit}
+button{background:var(--paper);font-weight:540;padding:7px 14px;border:1px solid var(--rule);border-radius:9px;min-height:39px;cursor:pointer}
+button:hover{color:var(--sage);border-color:var(--sage)}
+.tabs{gap:0;border-bottom:1px solid var(--rule);margin:10px 0 22px}
+.tabs button{border:none;border-bottom:3px solid transparent;background:none;border-radius:0;padding:9px 18px;color:var(--hint);font-size:15px}
+.tabs button:first-child{padding-left:2px}
+.tabs button[aria-pressed=true]{color:var(--sage);border-bottom-color:var(--sage);font-weight:700}
+.panel{padding:clamp(16px,2.7vw,27px);border:1px solid var(--rule);border-radius:14px;background:var(--paper)}
+h2{font-size:clamp(19px,3.1vw,24px);letter-spacing:-.02em;line-height:1.38;margin-bottom:7px}
+.note,.caption,footer{color:var(--hint)}
+.note{max-width:79ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,31%);gap:30px;align-items:start;margin-top:23px}
+.layout>*{min-width:0}
+.legend{font-size:14px;gap:10px 22px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend span:before{content:"";width:22px;border-top:2.5px solid var(--sage)}
+.legend .hot:before{border-top-style:dashed;border-color:var(--rust)}
+.legend .dot:before{border:none;width:10px;height:10px;border-radius:50%;background:var(--rust)}
+.chart{width:100%;overflow:visible;touch-action:pan-y;display:block}
+.chart text{font:12px system-ui,sans-serif;fill:var(--hint)}
+.chart .focus{fill:var(--ink);font-weight:650}
+.figlabel{margin:12px 0 0;font-size:13px;font-weight:570;letter-spacing:.01em}
+.caption{margin-top:5px;font-size:13px}
+.kpi{margin-bottom:18px;border-left:3px solid var(--sage);padding:11px 14px;background:var(--flat)}
+.kpi strong{font-weight:620;font-size:20px;line-height:1.4;display:block;color:var(--ink);margin:5px 0}
+.kpi,output,.nums,table{font-variant-numeric:tabular-nums}
+.field{margin:17px 0 3px}
+label{font-size:14px;font-weight:550}
+output{color:var(--sage);font-weight:650}
+input[type=range]{width:100%;display:block;margin:0;height:32px;accent-color:var(--sage);cursor:ew-resize}
+.links{gap:7px}
+.links button{font-size:13px;padding:5px 10px}
+details{margin-top:25px;border-top:1px solid var(--rule);padding-top:15px;font-size:14px}
+details p{margin:10px 0 0}
+summary{color:var(--sage);cursor:pointer;font-weight:550}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;font-size:12px}
+footer a{color:var(--sage)}
+code{font: .98em ui-monospace,monospace}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--rule);padding:5px 4px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+[data-ln]{overflow-wrap:anywhere}
+@media(max-width:760px){main{padding-top:15px}.layout{grid-template-columns:1fr;gap:14px;margin-top:14px}.tabs{display:grid;grid-template-columns:repeat(2,1fr);margin-bottom:14px}.tabs button{font-size:14px;padding:8px 3px;min-height:44px;height:100%;line-height:1.35}.kpi{margin-bottom:8px}.field{margin-top:9px}.panel{padding:15px}.kicker{font-size:12px}.links button,button{min-height:44px}.legend{font-size:13px;gap:6px 14px}h1{margin:8px 0 10px}.chart text{font-size:11.5px}}
+@media(max-width:360px){.legend{font-size:12px}main{padding:10px}.panel{padding:11px}.tabs button{font-size:13px}.kicker{max-width:165px}input[type=range]{height:37px}}
+#energyCells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#energyCells button{padding:6px 1px;line-height:1.4;font-size:13px;min-width:0;min-height:63px;font-variant-numeric:tabular-nums}
+#energyCells button[aria-pressed=true]{background:var(--flat);border-color:var(--sage);outline:1px solid var(--sage);color:var(--sage)}
+#energyCells button:disabled{cursor:default;background:var(--flat);color:var(--hint)}
+#energyCells span{display:block;padding-top:2px;font-size:16px;font-weight:650}
+#energyCells button small{font-size:13px;letter-spacing:.075em}
+.lineResults{margin:0 0 12px}
+.lineResults div{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;gap:5px;padding:3px 0}
+.lineResults div strong{font-size:16px}
+.lineResults .bad{color:var(--rust)}
+.lineResults .good{color:var(--sage)}
+#probeFormula{display:block;margin:9px 0 0;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+#cells .caption{margin-top:9px}
+#cells .links{margin-top:12px}
+#energy{margin-top:4px}
+@media(max-width:488px){#energyCells{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#energyCells span{font-size:14px}#energyCells button{min-height:51px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker" data-ln="引力研究随笔　04　/　离线实验|GRAVITY NOTES　04　/　LAB"></div><button id="language" type="button">English</button></header>
+<h1 data-ln="只凭有限观测，能反推出引力方程吗？|Can finite observations recover gravity?"></h1>
+<nav class="tabs" aria-label="实验">
+<button type="button" aria-pressed="true" aria-controls="twins" data-ln="01　相同读数|01　Same readings"></button>
+<button type="button" aria-pressed="false" aria-controls="powers" data-ln="02　寻找指数|02　Find a law"></button>
+<button type="button" aria-pressed="false" aria-controls="frames" data-ln="03　换个方向|03　Change direction"></button>
+<button type="button" aria-pressed="false" aria-controls="cells" data-ln="04　填一张表|04　Fill the table"></button>
+</nav>
+<section class="panel" id="twins">
+<h2 data-ln="十三条距离相同，中心处的加速度却相反|Thirteen distances agree. The central acceleration changes sign."></h2>
+<p class="note" data-ln="实线和虚线是两条人为构造的膨胀史，都从 DESI DR2 的同一组拟合出发。试着把一把新尺从中心移到旁边。|Two constructed histories start from the same fit to DESI DR2. Move an extra ruler away from the measured centre."></p>
+<div class="layout">
+<figure>
+<div class="legend"><span data-ln="甲　中心加速|A　Speeds up at centre"></span><span class="hot" data-ln="乙　中心减速|B　Slows down at centre"></span></div>
+<div class="figlabel" data-ln="减速参数 q　负值代表加速|Deceleration q　Negative means speeding up"></div>
+<svg class="chart" id="qChart" role="img"></svg>
+<div class="figlabel" data-ln="径向距离比相对基准的改变量|Shift in radial distance ratio from the baseline"></div>
+<svg class="chart" id="uChart" role="img"></svg>
+<figcaption class="caption" data-ln="横轴为红移。灰色虚线是已测的 0.706，深色竖线标出新测量。可点击图线所在的位置。|Horizontal axis in redshift. Grey dashes mark the measured 0.706 and the solid guide marks the new reading. Select a location on either graph."></figcaption>
+</figure>
+<div>
+<div class="kpi" aria-live="polite"><div class="tag" data-ln="新测点的两种预测|Predictions at the new location"></div><strong id="qs"></strong><div id="du"></div><div id="err"></div></div>
+<div class="field"><div class="between"><label for="spot" data-ln="新测点红移|New redshift"></label><output for="spot" id="spotOut"></output></div><input type="range" min="0.6" max="0.812" value="0.706" step="0.000001" id="spot"></div>
+<div class="links"><button type="button" id="middle" data-ln="回到中心|Centre"></button><button type="button" id="best" data-ln="距离差最大处|Largest gap"></button></div>
+<div class="field"><div class="between"><label for="width" data-ln="改动半宽 w|Half-width w"></label><output for="width" id="widthOut"></output></div><input type="range" min="0.01" max="0.09" value="0.09" step="0.002" id="width"></div>
+<div class="field"><div class="between"><label for="sigma" data-ln="新增距离的标准差|New distance error"></label><output for="sigma" id="sigmaOut"></output></div><input type="range" min="0.005" max="0.2" value="0.03" step="0.005" id="sigma"></div>
+<p class="caption" data-ln="不论怎样调整半宽，原有十三项预测差始终为零。误判率仅针对这两条曲线，先验各半，新增误差独立且服从高斯分布。|All thirteen original predictions agree at every width. Error rates assume just these two alternatives, equal priors and one independent Gaussian reading."></p>
+</div></div>
+<details><summary data-ln="为什么中心的斜率可以改变？　§21–25|Why is the slope at the centre free?　§21–25"></summary>
+<p data-ln="距离 u 按一个在中心为零、斜率不为零的函数改动。中心两侧的改动各自积分为零，横向距离也就没变。加速度涉及 u 的导数。这里复现的是有效红移上的摘要预测，未模拟真实巡天窗口。|The feature has zero central value but nonzero central slope. Its integral vanishes on each side separately, keeping the transverse distance fixed too. Acceleration depends on the derivative of u. This reproduces effective-redshift predictions, without a survey window simulation."></p></details>
+</section>
+<section class="panel" id="powers" hidden>
+<h2 data-ln="你给定一个指数，数据会选出另一个|Fix one exponent and let the data choose the other"></h2>
+<p class="note" data-ln="先假设钟表刻度与红移平移保留差值比。两个指数都非零时，方程为 Hᵖ = A + B(1 + z)ⁿ。移动 n，查看相同十三个距离下的最佳 p。|Assume the two ratio invariances. With nonzero exponents the law reads Hᵖ = A + B(1 + z)ⁿ. Vary n to see the best p for the same thirteen distances."></p>
+<div class="layout">
+<figure>
+<div class="legend"><span data-ln="给定 n 时的最佳 p|Best p at fixed n"></span><span class="dot" data-ln="基准 n = 3，p = 2|Reference n = 3, p = 2"></span></div>
+<div class="figlabel" data-ln="纵轴为膨胀率指数 p|Expansion exponent p on the vertical axis"></div>
+<svg class="chart" id="powerChart" role="img"></svg>
+<figcaption class="caption" data-ln="横轴为红移指数 n。色带相对各自切片的损失增加 3.84 以内。点击图内即可切换。|Redshift exponent n on the horizontal axis. The band allows a loss increase of 3.84 in each slice. Select a position to change n."></figcaption>
+</figure>
+<div>
+<div class="kpi" aria-live="polite"><div class="tag" data-ln="平直空间　13 项读数|Flat space　13 readings"></div><strong id="pStar"></strong><div id="loss"></div><div id="bandText"></div></div>
+<div class="field"><div class="between"><label for="exponent" data-ln="固定红移指数 n|Fix exponent n"></label><output for="exponent" id="expOut"></output></div><input type="range" id="exponent" min="-6" max="6" step="0.1" value="3"></div>
+<div class="links"><button data-n="2" type="button">n = 2</button><button data-n="3" type="button">n = 3</button><button data-n="4" type="button">n = 4</button></div>
+<p class="caption" data-ln="每个位置都已重新优化标定与膨胀史。n = 0 使用连续极限。色带用来比较宽度，没有精确置信水平。|Every slice refits the calibration and history. The n = 0 limit is continuous. The band compares widths without claiming exact coverage."></p>
+</div></div>
+<details><summary data-ln="把两个指数都放开　§16–20|Freeing both exponents　§16–20"></summary>
+<p data-ln="两个指数都自由时，找到 p ≈ −0.844，n ≈ −0.242，Q ≈ 6.19。固定为 2 和 3 时 Q ≈ 10.27。在基准模型生成的 4,096 份模拟中，590 份也能得到至少这么大的改善。|With both exponents free we find p ≈ −0.844, n ≈ −0.242 and Q ≈ 6.19. Fixing them to 2 and 3 gives Q ≈ 10.27. In 4,096 simulations at the benchmark, 590 have gains at least this large."></p></details>
+</section>
+<section class="panel" id="frames" hidden>
+<h2 data-ln="改变方向，让隐藏的二次项显形|Unequal directions reveal a hidden quadratic term"></h2>
+<p class="note" data-ln="这是代数思想实验。让运动观察者看到的两项空间曲率以斜率 U 和 V 变化。如果能量来自同一个对称张量，正反方向平均后应该落在直线上。|An algebraic thought experiment. Two spatial sections change with slopes U and V. A common stress tensor requires the average of opposite boosts to lie on a straight line."></p>
+<div class="layout">
+<figure>
+<div class="legend"><span data-ln="直线条件|Required line"></span><span class="hot" data-ln="二次项偏离|Quadratic deviation"></span></div>
+<div class="figlabel" data-ln="减去两端点连线后的能量读数|Energy reading relative to the endpoint chord"></div>
+<svg class="chart" id="frameChart" role="img"></svg>
+<figcaption class="caption" data-ln="横轴 t 从 0 到 2，表示运动速度从静止变到约 0.816 倍光速。曲率和能量已无量纲化。|Motion parameter t runs from 0 to 2, corresponding to speeds from rest to about 0.816 times the speed of light. Curvature and energy are in normalized units."></figcaption>
+</figure>
+<div>
+<div class="kpi" aria-live="polite"><div class="tag" data-ln="三次比较的二阶差|Second difference"></div><strong id="defect"></strong><div id="frameNote"></div></div>
+<div class="field"><div class="between"><label for="slope" data-ln="方向差　U − V|Slope contrast　U − V"></label><output id="slopeOut" for="slope"></output></div><input type="range" min="0" max="2" value="2" step=".05" id="slope"></div>
+<div class="links"><button type="button" id="iso" data-ln="各向同性|Isotropic"></button><button type="button" id="shear" data-ln="两方向相反|Opposite slopes"></button></div>
+<div class="field"><div class="between"><label for="beta" data-ln="二次项系数 β|Quadratic coefficient β"></label><output id="betaOut" for="beta"></output></div><input type="range" id="beta" min="-1" max="1" step=".05" value="1"></div>
+</div></div>
+<details><summary data-ln="把候选推广到更高次数　§35–38|Allowing higher polynomial degrees　§35–38"></summary>
+<p data-ln="下表来自精确整数矩阵。各向同性检验和额外的方向检验逐步压缩可选的系数空间。这里比较不同假想曲率世界，未用 DESI 做局部引力测量。|These counts come from integer matrices. Isotropic checks and additional unequal-slope probes reduce the coefficient space. They compare hypothetical curvature settings. DESI supplied no local gravity measurements here."></p>
+<table><thead><tr><th data-ln="最高次数|Degree"></th><th data-ln="原有|Initial"></th><th data-ln="各向同性后|Isotropic"></th><th data-ln="方向检验后|All probes"></th></tr></thead><tbody id="matrix"></tbody></table>
+</details></section>
+<section class="panel" id="cells" hidden>
+<h2 data-ln="二十个格子，能藏多大的偏差？|How much can twenty cells hide?"></h2>
+<p class="note" data-ln="每格的三位数字代表曲率的三个特征值，下面是能量读数偏离直线的量。先看 013 格。它能躲过 22 次检验，再加六次就会暴露。|Each three-digit label gives a curvature spectrum. The number below is an energy reading minus a calibrated line. Start at 013. Its initial deviation passes 22 tests but fails when six more are added."></p>
+<div class="layout">
+<figure>
+<div id="energyCells" role="group" aria-label="曲率表"></div>
+<figcaption class="caption" data-ln="选一格，拖动滑块改变它。000 与 333 用来标定直线。显示值四舍五入，检验使用未舍入的数。|Pick a cell and change it with the slider. Cells 000 and 333 calibrate the line. Tests use the unrounded entries."></figcaption>
+</figure>
+<div>
+<div class="kpi nums" aria-live="polite"><div class="tag" data-ln="每行绝对偏差不超过 1 即通过|A maximum residual of 1 or less passes"></div>
+<div class="lineResults"><div><span data-ln="22 次检验|22 tests"></span><strong id="pass22"></strong></div>
+<div><span data-ln="28 次检验|28 tests"></span><strong id="pass28"></strong></div></div>
+<div id="probeNote" class="note"></div><code id="probeFormula"></code></div>
+<div class="field"><div class="between"><label for="energy" id="energyTitle"></label><output id="energyRead" for="energy"></output></div>
+<input type="range" id="energy" min="-16" max="16" value="0" step=".01"></div>
+<p class="caption" data-ln="重填整张表，让所选格在指定检验下尽量大。|Replace the whole table to maximize the selected cell under a chosen set of tests."></p>
+<div class="links"><button type="button" id="load22" data-ln="按 22 次填表|Hide from 22"></button><button type="button" id="load28" data-ln="按 28 次填表|Hide from 28"></button><button type="button" id="clearGrid" data-ln="全部归零|Zero all"></button></div>
+</div>
+</div>
+<details><summary data-ln="每次检验到底问了什么？　§42–46|What does one test ask?　§42–46"></summary>
+<p data-ln="在同一个假想事件，八位观察者以约 0.816 倍光速向不同方向运动。分成两组沿轴的和一组沿对角线的。若能量来自同一个对称张量，对角组的平均值就应是两端平均值的中点。每一行都算两端之和减两倍中间值，允许误差为 1。|Eight observers at a hypothetical event move at about 0.816 times the speed of light. Two groups move along axes and one on diagonals. A common stress tensor makes the diagonal mean the midpoint of the two axis means. Each row computes the two endpoints minus twice the middle, with tolerance 1."></p>
+<p data-ln="换一行可以换局部几何，所有行都用同一张表。两组检验的秩都是 18。额外六行能压低最坏误差。这是代数实验，不能当作真实天文观测。行号见 angular.csv，最坏样例与上界证明见 stability.csv。|Rows can use different geometries but share one table. Both designs have rank 18. Six extra rows reduce the worst error. This algebraic experiment uses no sky data. Row numbers follow angular.csv. Extremal examples and upper bounds are in stability.csv."></p>
+</details>
+</section>
+<footer><span data-ln="博客作者提出问题　·　OpenAI Codex 计算与撰写　·　未经同行评议|Question by the blog author　·　Research and writing by OpenAI Codex　·　Not peer reviewed"></span><a href="https://github.com/ik-ki-11/physics-notes/tree/main/gravity-from-data" data-ln="原始资料与复算|Sources and calculation"></a></footer>
+<noscript>此实验需要启用 JavaScript。 This lab requires JavaScript.</noscript>
+</main>
+<script id="tables" type="application/json">{"angular":{"labels":["000","001","002","003","011","012","013","022","023","033","111","112","113","122","123","133","222","223","233","333"],"probes":[[true,0,1,2],[true,1,2,3],[true,1,4,5],[true,4,5,6],[true,2,5,7],[true,5,7,8],[true,3,6,8],[true,6,8,9],[true,4,10,11],[true,10,11,12],[true,5,11,13],[true,11,13,14],[true,6,12,14],[true,12,14,15],[true,7,13,16],[true,13,16,17],[true,8,14,17],[true,14,17,18],[true,9,15,18],[true,15,18,19],[false,1,5,8],[true,5,5,3],[false,4,7,9],[false,6,7,6],[false,3,12,17],[false,8,12,8],[false,6,14,18],[true,9,14,14]],"examples":{"22_001":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_002":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_003":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_011":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_012":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_013":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_022":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_023":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_033":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_111":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,12.0,13.5,14.0,13.5,12.5,10.0,12.0,9.5,5.5,0.0],"22_112":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,12.0,13.5,14.0,13.5,12.5,10.0,12.0,9.5,5.5,0.0],"22_113":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_122":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,12.0,13.5,14.0,13.5,12.5,10.0,12.0,9.5,5.5,0.0],"22_123":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_133":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_222":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,12.0,13.5,14.0,13.5,12.5,10.0,12.0,9.5,5.5,0.0],"22_223":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"22_233":[0.0,5.5,10.0,13.5,9.5,12.5,14.5,14.0,14.5,13.5,10.0,11.5,14.0,11.5,12.5,10.0,10.0,9.5,5.5,0.0],"28_001":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_002":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_003":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_011":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_012":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_013":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_022":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_023":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_033":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_111":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,6.0,6.3,6.0,6.3,5.3,5.2,5.6,4.7,3.1,0.0],"28_112":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,6.0,6.3,6.0,6.3,5.3,5.2,6.0,4.7,3.1,0.0],"28_113":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_122":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,6.0,6.3,6.0,6.3,5.3,5.2,6.0,4.7,3.1,0.0],"28_123":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_133":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_222":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,6.0,6.3,6.0,6.3,5.3,5.2,6.0,4.7,3.1,0.0],"28_223":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0],"28_233":[0.0,3.1,5.2,6.3,4.7,5.3,6.5,6.0,6.5,6.3,4.133333333333334,4.566666666666666,6.0,4.566666666666666,5.3,5.2,4.133333333333334,4.7,3.1,0.0]}},"fit":{"p":-0.843504032293,"n":-0.24186081331,"b":0.749530993876,"L":30.9866746143},"slices":[[-6.0,-6.40709224412,11.5563037457,-6.66800205688,-6.16127904128],[-5.9,-6.30653692731,11.4606618472,-6.56413568644,-6.06377777207],[-5.8,-6.20608011293,11.3633680949,-6.46039025892,-5.96635336686],[-5.7,-6.10572408365,11.2644396898,-6.35676872529,-5.86900743076],[-5.6,-6.00547111139,11.1638978024,-6.25327407234,-5.77174157605],[-5.5,-5.90532353489,11.0617677965,-6.14990932112,-5.67455742049],[-5.4,-5.80528362717,10.9580794557,-6.04667752527,-5.57745658576],[-5.3,-5.70535371433,10.8528672111,-5.94358176921,-5.4804406956],[-5.2,-5.6055361753,10.7461703703,-5.84062516626,-5.38351137405],[-5.1,-5.50583334947,10.6380333453,-5.73781085658,-5.28667024339],[-5.0,-5.40624764381,10.52850588,-5.63514200501,-5.18991892213],[-4.9,-5.30678139931,10.4176432739,-5.5326217988,-5.09325902285],[-4.8,-5.20743703233,10.3055066018,-5.43025344515,-4.99669214986],[-4.7,-5.1082169358,10.1921629285,-5.3280401687,-4.90021989692],[-4.6,-5.00912351495,10.0776855153,-5.22598520879,-4.80384384466],[-4.5,-4.91015910841,9.96215401747,-5.12409181665,-4.70756555804],[-4.4,-4.81132613864,9.845654672,-5.02236325244,-4.61138658367],[-4.3,-4.71262698684,9.72828047106,-4.92080278206,-4.51530844698],[-4.2,-4.61406404213,9.61013132157,-4.81941367398,-4.41933264937],[-4.1,-4.51563963958,9.49131418753,-4.71819919569,-4.32346066519],[-4.0,-4.41735611469,9.37194321328,-4.61716261022,-4.22769393873],[-3.9,-4.31921581361,9.25213982537,-4.51630717232,-4.13203388101],[-3.8,-4.22122103438,9.13203281074,-4.41563612462,-4.03648186659],[-3.7,-4.12337402755,9.01175836895,-4.31515269349,-3.9410392303],[-3.6,-4.0256770807,8.891460136,-4.21486008482,-3.84570726388],[-3.5,-3.92813236977,8.7712891774,-4.11476147961,-3.75048721263],[-3.4,-3.83074204886,8.65140394835,-4.01486002935,-3.65538027201],[-3.3,-3.73350825941,8.53197021853,-3.91515885127,-3.56038758422],[-3.2,-3.63643311881,8.41316095944,-3.81566102334,-3.46551023485],[-3.1,-3.53951858842,8.29515619231,-3.71636957917,-3.37074924949],[-3.0,-3.44276669486,8.17814279442,-3.61728750264,-3.27610559041],[-2.9,-3.34617933782,8.06231426243,-3.51841772242,-3.1815801534],[-2.8,-3.24975836829,7.94787043084,-3.41976310626,-3.08717376456],[-2.7,-3.1535055546,7.83501714453,-3.32132645507,-2.99288717737],[-2.6,-3.05742262282,7.72396588435,-3.22311049692,-2.89872106982],[-2.5,-2.96151117981,7.61493334501,-3.12511788076,-2.80467604176],[-2.4,-2.865772778,7.50814096496,-3.02735117003,-2.71075261245],[-2.3,-2.77020888426,7.40381440843,-2.9298128361,-2.61695121837],[-2.2,-2.67482086012,7.30218299995,-2.83250525155,-2.52327221128],[-2.1,-2.57960996901,7.20347911243,-2.73543068336,-2.42971585662],[-2.0,-2.48457738982,7.10793750999,-2.63859128592,-2.33628233213],[-1.9,-2.38972417408,7.01579464772,-2.54198909403,-2.24297172697],[-1.8,-2.29505128126,6.92728793045,-2.44562601576,-2.14978404105],[-1.7,-2.20055958246,6.84265493361,-2.34950382531,-2.05671918484],[-1.6,-2.10624973708,6.76213258957,-2.25362415588,-1.96377697956],[-1.5,-2.01212241506,6.68595634328,-2.15798849257,-1.87095715772],[-1.4,-1.91817805947,6.61435928177,-2.06259816534,-1.77825936414],[-1.3,-1.82441702958,6.54757124229,-1.96745434208,-1.68568315729],[-1.2,-1.7308395403,6.48581790443,-1.87255802197,-1.59322801109],[-1.1,-1.63744573783,6.429319872,-1.77791002895,-1.50089331705],[-1.0,-1.54423553345,6.37829175074,-1.68351100554,-1.40867838676],[-0.9,-1.45120876495,6.33294122824,-1.58936140707,-1.3165824547],[-0.8,-1.35836514301,6.29346816269,-1.49546149626,-1.22460468136],[-0.7,-1.26570419439,6.26006368734,-1.40181133838,-1.13274415666],[-0.6,-1.17322534853,6.23290933749,-1.30841079693,-1.04099990345],[-0.5,-1.08092788087,6.21217620694,-1.21525953002,-0.949370881313],[-0.4,-0.988810968939,6.19802414081,-1.12235698735,-0.857855990446],[-0.3,-0.896873589313,6.19060097132,-1.02970240813,-0.766454075585],[-0.2,-0.805114643369,6.19004180306,-0.937294819715,-0.67516393],[-0.1,-0.7135328472,6.19646835382,-0.845133037156,-0.583984299456],[0.0,-0.622126879008,6.20998835666,-0.753215663722,-0.492913886122],[0.1,-0.530895182536,6.23069502853,-0.661541092363,-0.401951352377],[0.2,-0.439836165776,6.25866660996,-0.570107508187,-0.31109532449],[0.3,-0.348948071402,6.29396597988,-0.478912891934,-0.220344396147],[0.4,-0.258229063934,6.33664034893,-0.387955024471,-0.129697131787],[0.5,-0.167677151319,6.38672103374,-0.297231492275,-0.0391520697554],[0.6,-0.0772903130663,6.44422331408,-0.206739693886,0.0512922747578],[0.7,0.0129336368505,6.5091463738,-0.116476847282,0.14163740698],[0.8,0.102996968438,6.5814733258,-0.0264399981275,0.231884850027],[0.9,0.192901994705,6.66117132045,0.0633739711818,0.322036142567],[1.0,0.282651157141,6.74819173587,0.152968331746,0.412092836678],[1.1,0.372246912955,6.8424704481,0.242346497754,0.502056495857],[1.2,0.46169184985,6.94392817809,0.331512015541,0.591928693203],[1.3,0.550988625159,7.05247091187,0.4204685522,0.681711009709],[1.4,0.640139814483,7.16799038982,0.50921988387,0.771405032676],[1.5,0.729148215256,7.29036466001,0.597769883786,0.861012354215],[1.6,0.81801655733,7.41945869042,0.686122510218,0.950534569806],[1.7,0.906747673714,7.55512503442,0.774281794385,1.03997327692],[1.8,0.995344331881,7.69720454319,0.862251828453,1.12933007369],[1.9,1.08380939647,7.84552711906,0.950036753706,1.21860655752],[2.0,1.17214573052,7.99991250315,1.03764074897,1.30780432384],[2.1,1.26035622426,8.16017109081,1.1250680194,1.39692496472],[2.2,1.3484437063,8.32610476834,1.2123227856,1.4859700676],[2.3,1.43641106787,8.49750776451,1.29940927334,1.57494121387],[2.4,1.52426117755,8.67416751056,1.38633170362,1.66383997759],[2.5,1.61199686367,8.85586550263,1.47309428342,1.75266792409],[2.6,1.69962099214,9.04237816077,1.55970119697,1.8414266086],[2.7,1.78713634764,9.23347767899,1.64615659765,1.93011757489],[2.8,1.87454571385,9.42893286134,1.73246460048,2.0187423539],[2.9,1.96185186784,9.6285099392,1.81862927524,2.10730246239],[3.0,2.04905749083,9.83197336553,1.90465464025,2.19579940157],[3.1,2.13616529113,10.0390865822,1.99054465672,2.28423465584],[3.2,2.22317795684,10.2496127573,2.07630322367,2.37260969148],[3.3,2.31009802038,10.4633154886,2.16193417352,2.46092595541],[3.4,2.39692808417,10.6799594726,2.24744126819,2.54918487405],[3.5,2.48367067296,10.8993111346,2.33282819567,2.63738785215],[3.6,2.5703282087,11.1211392207,2.41809856725,2.72553627174],[3.7,2.65690312727,11.3452153488,2.50325591504,2.81363149115],[3.8,2.74339778479,11.5713145194,2.58830369014,2.90167484406],[3.9,2.82981452203,11.7992155839,2.67324526103,2.98966763867],[4.0,2.91615557112,12.0287016727,2.75808391249,3.07761115696],[4.1,3.00242313504,12.2595605817,2.84282284481,3.16550665394],[4.2,3.08861934848,12.4915851183,2.92746517337,3.25335535711],[4.3,3.17474634084,12.7245734082,3.01201392844,3.3411584659],[4.4,3.26080611442,12.9583291633,3.09647205534,3.42891715126],[4.5,3.34680065797,13.1926619125,3.18084241478,3.51663255528],[4.6,3.43273190961,13.4273871972,3.26512778347,3.60430579093],[4.7,3.51860174543,13.6623267319,3.34933085485,3.69193794185],[4.8,3.60441192899,13.8973085325,3.43345424007,3.77953006223],[4.9,3.69016429899,14.1321670139,3.51750046908,3.86708317677],[5.0,3.77586054653,14.3667430589,3.60147199184,3.9545982807],[5.1,3.86150228118,14.6008840594,3.68537117969,4.04207633983],[5.2,3.94709112556,14.834443933,3.76920032674,4.12951829076],[5.3,4.03262864532,15.0672831158,3.85296165144,4.21692504103],[5.4,4.11811633347,15.2992685335,3.93665729813,4.30429746942],[5.5,4.20355567432,15.5302735537,4.0202893387,4.39163642623],[5.6,4.28894802693,15.7601779194,4.10385977427,4.47894273367],[5.7,4.37429473858,15.9888676665,4.18737053689,4.56621718627],[5.8,4.45959715486,16.2162350269,4.27082349132,4.65346055127],[5.9,4.54485651412,16.4421783189,4.35422043677,4.74067356917],[6.0,4.63007404228,16.6666018256,4.43756310866,4.82785695419]],"ranks":[[1,2,2,2],[2,4,3,2],[3,7,4,2],[4,11,5,2],[5,16,6,2],[6,23,8,2],[7,31,10,2],[8,41,13,2],[9,53,17,2],[10,67,22,2]]}</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const all=q=>Array.from(document.querySelectorAll(q));
+const data=JSON.parse(el("tables").textContent);
+const origin=.706;
+let en=location.hash==="#en",current="twins";
+const tr=(zh,eng)=>en?eng:zh;
+const val=id=>el(id).valueAsNumber;
+const num=(n,k=3)=>Math.abs(n)<.5*10**(-k)?(0).toFixed(k):n.toFixed(k).replace("-","−");
+const {p,n,b,L}=data.fit;
+function history(z) {
+  const x=Math.log1p(z);
+  const tau=1+p*b*Math.expm1(n*x)/n;
+  return [L*Math.pow(tau,-1/p), b*Math.exp(n*x)/tau-1];
+}
+const [uStar,qStar]=history(origin);
+function curve(z,target,w) {
+  const [u,q]=history(z), s=(z-origin)/w, r=s*s;
+  if(r>=1) return [q,0];
+  const shift=(qStar-target)*uStar/(1+origin);
+  const h=shift*w*s*(1-r)**4*(1-16*r+35*r*r);
+  const dh=shift*(1-r)**3*(1-5*r)*(91*r*r-52*r+1);
+  return [((q+1)*u-(1+z)*dh)/(u+h)-1,h];
+}
+function prob(x) {
+  if(x===0) return .5;
+  const t=1/(1+.2316419*x);
+  return Math.exp(-.5*x*x)/Math.sqrt(2*Math.PI)*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+}
+const svgNS="http://www.w3.org/2000/svg";
+function tag(host, type, attrs, value) {
+  const node=document.createElementNS(svgNS,type);
+  for(const k in attrs) node.setAttribute(k,String(attrs[k]));
+  if(value!==undefined) node.textContent=value;
+  host.appendChild(node);
+  return node;
+}
+const sage="var(--sage)",rust="var(--rust)",blue="var(--blue)",ink="var(--ink)",rule="var(--rule)";
+function chart(id,height,limX,limY,tx,ty,fmtX,fmtY,title) {
+  const root=el(id), w=root.getBoundingClientRect().width;
+  root.replaceChildren();
+  const left=44,right=w-16,top=12,bottom=height-28;
+  const px=x=>left+(right-left)*(x-limX[0])/(limX[1]-limX[0]);
+  const py=y=>bottom-(bottom-top)*(y-limY[0])/(limY[1]-limY[0]);
+  root.setAttribute("height",height);
+  root.setAttribute("viewBox","0 0 "+w+" "+height);
+  root.setAttribute("aria-label",title);
+  function line(x1,y1,x2,y2,color=rule,width=1,dash="none") {
+    return tag(root,"line",{x1,y1,x2,y2,stroke:color,"stroke-width":width,"stroke-dasharray":dash});
+  }
+  for(const y of ty){
+    line(left,py(y),right,py(y),y===0?"var(--hint)":rule);
+    tag(root,"text",{x:left-7,y:py(y)+4,"text-anchor":"end"},fmtY(y));
+  }
+  for(const x of tx){
+    line(px(x),top,px(x),bottom,rule,.7);
+    tag(root,"text",{x:px(x),y:height-8,"text-anchor":"middle"},fmtX(x));
+  }
+  function draw(points,c,dash="",width=2.4,fill="none") {
+    const d=points.map(([x,y],i)=>(i?"L":"M")+px(x).toFixed(2)+" "+py(y).toFixed(2)).join(" ");
+    return tag(root,"path",{d,stroke:c,"stroke-dasharray":dash||"none","stroke-width":width,fill,"stroke-linejoin":"round"});
+  }
+  function dot(x,y,fill,r=4) {tag(root,"circle",{cx:px(x),cy:py(y),r,fill,stroke:"var(--paper)","stroke-width":1.2});}
+  function guide(x,dashed=false){line(px(x),top,px(x),bottom,dashed?"var(--hint)":ink,1.1,dashed?"4 4":"none");}
+  root.read=(clientX)=>{
+    const u=Math.max(0,Math.min(1,(clientX-root.getBoundingClientRect().left-left)/(right-left)));
+    return limX[0]+u*(limX[1]-limX[0]);
+  };
+  return {draw,dot,guide,px,py,line,root};
+}
+const grid=(x0,x1,count)=>Array.from({length:count+1},(_,i)=>x0+i*(x1-x0)/count);
+function renderTwins(){
+  const z=val("spot"), w=val("width"), noise=val("sigma");
+  const qa=curve(z,-.2,w),qb=curve(z,.2,w),diff=Math.abs(qa[1]-qb[1]);
+  el("spotOut").textContent=num(z,5);
+  el("widthOut").textContent=num(w,3);
+  el("sigmaOut").textContent=num(noise,3);
+  el("qs").textContent="q  "+num(qa[0])+"  /  "+num(qb[0]);
+  el("du").textContent=tr("径向距离比相差 ","Gap in radial ratio   ")+num(diff,5);
+  const err=100*prob(diff/(2*noise));
+  el("err").textContent=tr("平均误判率  ","Decision error  ")+(err<.01?"< 0.01":num(err,2))+"%";
+  const narrow=el("qChart").clientWidth<420;
+  const x=[.6,.812], ticks=narrow?[.62,.706,.79]:[.62,.66,.706,.75,.79];
+  const gx=grid(...x,900);
+  for(const [idx,host] of ["qChart","uChart"].entries()){
+    const limit=idx ? .04 : .36;
+    const page=chart(host,idx?153:192,x,[-limit,limit],ticks,idx?[-.04,-.02,0,.02,.04]:[-.3,-.15,0,.15,.3],
+      v=>v===origin?"0.706":num(v,2),v=>v===0?"0":num(v,2),
+      (idx?tr("两条距离改变量","Two distance shifts"):tr("两条减速参数","Two deceleration parameters"))+"   "+num(qa[idx])+" / "+num(qb[idx]));
+    if(Math.abs(z-origin)>.001) page.guide(origin,true);
+    page.guide(z);
+    page.draw(gx.map(v=>[v,curve(v,-.2,w)[idx]]),sage);
+    page.draw(gx.map(v=>[v,curve(v,.2,w)[idx]]),rust,"6 4");
+    page.dot(z,qa[idx],sage,5);
+    page.dot(z,qb[idx],rust,Math.abs(qa[idx]-qb[idx])<1.e-7?2.6:5);
+  }
+}
+function renderPowers(){
+  const chosen=data.slices[Math.round((val("exponent")+6)*10)];
+  const [n0,p0,Q,lo,hi]=chosen;
+  el("expOut").textContent=num(n0,1);
+  el("pStar").textContent="p = "+num(p0);
+  el("loss").textContent="Q = "+num(Q,2);
+  el("bandText").textContent=tr("色带  ","Band  ")+num(lo)+" – "+num(hi);
+  const narrow=el("powerChart").clientWidth<445;
+  const pchart=chart("powerChart",narrow?280:350,[-6.5,6.5],[-6.6,5.45],narrow?[-6,-3,0,3,6]:[-6,-4,-2,0,2,4,6],[-6,-4,-2,0,2,4],String,String,
+      tr("固定 n 后的最佳 p","Best p at fixed n")+" "+num(p0));
+  pchart.draw(data.slices.map(r=>[r[0],r[3]]).concat([...data.slices].reverse().map(r=>[r[0],r[4]])),"none","",0,"var(--band)");
+  pchart.draw(data.slices.map(r=>[r[0],r[1]]),sage);
+  pchart.guide(n0);
+  pchart.dot(n0,p0,ink,7.2);
+  pchart.dot(3,2,rust,4.4);
+}
+function renderFrames(){
+  const slope=val("slope"),beta=val("beta"),peak=beta*slope*slope;
+  el("slopeOut").textContent=num(slope,2);
+  el("betaOut").textContent=num(beta,2);
+  el("defect").textContent="Δ²f = "+num(-2*peak,4);
+  el("frameNote").textContent=slope===0?
+    tr("斜率相同，任何 β 都能通过。","Equal slopes hide every β."):
+    beta===0?tr("二次项为零，所有方向都通过。","Every direction passes when β vanishes."):
+    tr("这条候选无法通过直线检验。","This candidate fails the straight-line test.");
+  const ch=chart("frameChart",304,[-.05,2.05],[-4.45,4.45],[0,.5,1,1.5,2],[-4,-2,0,2,4],String,String,
+    tr("中点偏离 ","Midpoint deviation ")+num(peak,4));
+  ch.draw([[0,0],[2,0]],sage,"",2.5);
+  ch.draw(grid(0,2,180).map(t=>[t,peak*t*(2-t)]),rust,"6 4",2.5);
+  for(const t of [0,1,2])ch.dot(t,peak*t*(2-t),rust,5);
+}
+const lookup=data.angular;
+let cellIndex=lookup.labels.indexOf("013");
+let cellValues=lookup.examples["22_013"].slice();
+function selectCell(i){
+  cellIndex=i;
+  el("energy").value=cellValues[i];
+  renderCells();
+}
+const cellButtons=lookup.labels.map((key,i)=>{
+  const b=document.createElement("button");
+  b.type="button";
+  const name=document.createElement("small");
+  name.textContent=key;
+  b.appendChild(name);
+  b.appendChild(document.createElement("span"));
+  b.disabled=i===0||i===lookup.labels.length-1;
+  b.addEventListener("click",()=>selectCell(i));
+  el("energyCells").appendChild(b);
+  return b;
+});
+el("energy").value=cellValues[cellIndex];
+el("energy").addEventListener("input",()=>{cellValues[cellIndex]=val("energy");});
+for (const size of [22,28]){
+  el("load"+size).addEventListener("click",()=>{
+    cellValues=lookup.examples[size+"_"+lookup.labels[cellIndex]].slice();
+    selectCell(cellIndex);
+  });
+}
+el("clearGrid").addEventListener("click",()=>{
+  cellValues.fill(0);
+  selectCell(cellIndex);
+});
+function renderCells(){
+  el("energyCells").setAttribute("aria-label",tr("曲率表","Curvature table"));
+  cellButtons.forEach((b,i)=>{
+    const formatted=num(cellValues[i],2);
+    b.lastChild.textContent=formatted;
+    b.setAttribute("aria-pressed",String(i===cellIndex));
+    b.setAttribute("aria-label",lookup.labels[i]+tr(" 格，偏差 "," cell, deviation ")+formatted+
+      (b.disabled?tr("，用于标定",", fixed anchor"):""));
+  });
+  const target=lookup.labels[cellIndex];
+  el("energyTitle").textContent=tr("第 "+target+" 格的偏差","Deviation at "+target);
+  el("energyRead").textContent=num(cellValues[cellIndex],2);
+  let worst;
+  for(const size of [22,28]){
+    let best=0,index=-1;
+    lookup.probes.forEach(([base,a,b,c],i)=>{
+      if(!base && size===22)return;
+      const res=cellValues[a]+cellValues[c]-2*cellValues[b];
+      if(index===-1 || Math.abs(res)>Math.abs(best)+1e-10){index=i;best=res;}
+    });
+    const out=el("pass"+size);
+    const good=Math.abs(best)<=1+1e-9;
+    out.textContent=num(Math.abs(best),3)+(good?tr("　通过","  pass"):tr("　超限","  fail"));
+    out.className=good?"good":"bad";
+    worst={index,best};
+  }
+  const [,a,b,c]=lookup.probes[worst.index];
+  el("probeNote").textContent=tr("28 次中偏差最大的行之一，第 "+(worst.index+1)+" 行。",
+    "One largest residual among 28 is row "+(worst.index+1)+".");
+  el("probeFormula").textContent="w"+lookup.labels[a]+" − 2w"+lookup.labels[b]+" + w"+
+    lookup.labels[c]+" = "+num(worst.best,3);
+}
+function render(){
+  if(current==="twins") renderTwins();
+  if(current==="powers") renderPowers();
+  if(current==="frames") renderFrames();
+  if(current==="cells") renderCells();
+}
+function language(){
+  document.documentElement.lang=en?"en":"zh-Hans";
+  el("language").textContent=tr("English","中文");
+  all("[data-ln]").forEach(n=>n.textContent=n.dataset.ln.split("|")[+en]);
+  document.querySelector("nav").setAttribute("aria-label",tr("实验","Experiments"));
+  document.title=document.querySelector("h1").textContent;
+  render();
+}
+function point(host,event) {
+  const value=el(host).read(event.clientX);
+  if(host==="powerChart") el("exponent").value=Math.round(value*10)/10;
+  else el("spot").value=value;
+  render();
+}
+for(const id of ["qChart","uChart","powerChart"]){
+  el(id).style.cursor="crosshair";
+  el(id).addEventListener("pointerdown",e=>point(id,e));
+  el(id).addEventListener("pointermove",e=>{if(e.buttons===1 && e.pointerType==="mouse") point(id,e);});
+}
+all(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  current=b.getAttribute("aria-controls");
+  all("section.panel").forEach(s=>s.hidden=s.id!==current);
+  all(".tabs button").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
+  render();
+}));
+el("language").addEventListener("click",()=>{en=!en;language();});
+all("input[type=range]").forEach(node=>node.addEventListener("input",render));
+el("middle").addEventListener("click",()=>{el("spot").value=origin;render();});
+el("best").addEventListener("click",()=>{el("spot").value=origin+val("width")/Math.sqrt(5);render();});
+el("iso").addEventListener("click",()=>{el("slope").value=0;render();});
+el("shear").addEventListener("click",()=>{el("slope").value=2;render();});
+all("button[data-n]").forEach(b=>b.addEventListener("click",()=>{el("exponent").value=b.dataset.n;render();}));
+for (const row of data.ranks){
+  const tr=document.createElement("tr");
+  row.forEach(value=>{const cell=document.createElement("td");cell.textContent=value;tr.appendChild(cell);});
+  el("matrix").appendChild(tr);
+}
+window.addEventListener("resize",render);
+language();
+</script>
+</body>
+</html>

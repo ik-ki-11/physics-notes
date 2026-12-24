@@ -1,0 +1,7 @@
+expression,result
+R_flat_FLRW,"6*(a(t)*Derivative(a(t), (t, 2)) + Derivative(a(t), t)**2)/a(t)**2"
+C2_flat_FLRW,0
+R_shear,"2*Derivative(w(t), t)**2"
+C2_shear,"16*Derivative(w(t), t)**4/3 + 4*Derivative(w(t), (t, 2))**2"
+variation_R,"-4*Derivative(w(t), (t, 2))"
+variation_C2,"-64*Derivative(w(t), t)**2*Derivative(w(t), (t, 2)) + 8*Derivative(w(t), (t, 4))"

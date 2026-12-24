@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [只凭有限观测，能反推出引力方程吗？](gravity-from-data/README.md)
+
+假如望远镜只留下十三个距离，你能看出宇宙曾经加速吗？在文中的观测假设下，可以。可要是把手指按在已经测过的红移 0.706 上，两条历史却能给出完全相同的十三项预测，一条正在加速，另一条正在减速。
+
+再把方程擦掉，留一张二十格的空表。让不同方向的观察者按同一套规则换算能量，试试能填出什么规律。这篇研究随笔用 DESI DR2 的公开距离摘要和一组独立的代数思想实验，追问哪些信息来自观测，哪些必须另作假设。未经同行评议。
+
+[![十三项距离预测相同，两条历史在红移 0.706 的加速度符号相反](gravity-from-data/figures/twins-zh.png)](gravity-from-data/README.md)
+
+[中文导读](gravity-from-data/README.md) · [中文手稿](gravity-from-data/paper-zh.pdf) · [English guide](gravity-from-data/README.en.md) · [English PDF](gravity-from-data/paper-en.pdf) · [离线实验](gravity-from-data/explore.html) · [数据与复算](gravity-from-data/DATA.md)
+
 ## [驻波的引力反馈够做暗物质吗？](geometry-matter/README.md)
 
 两支波分开算，反馈各自都是负的。让它们在同一个宇宙里振荡，合计却变成了正的。假如今天所需的暗物质有一百万份，主算例的反馈只贡献约 29 份。其余的能量从一开始就得有。
