@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [漏看一拍，宇宙怎么断成了两半？](hidden-worlds/README.md)
+
+十二个测站，每拍都听，画出一个大环。只听偶数拍，画出两个永远不通的六边形。住在里面的人能算对往后每一帧，却连两列波究竟在哪里相遇都说不准。让波换个轨，再补听两站，恰好两个零，把六张地图筛成一张。
+
+这篇研究随笔把有限记忆、从振动猜空间、改变观测分辨率放进同一个可逆模型。另有一个九点小实验。720 种配对，恒定转角下有 18 对永远分不开。只把第二拍的转角加倍，一次正负叠加发射，五拍内预先选好的四个读数就能全部辨认。把能量重新分给三个站，再让第一声决定下一站，三个数就够了。全篇使用合成数据，未经同行评议。
+
+[![每拍记录得到十二站大环，只在偶数拍记录得到两个六边形](hidden-worlds/figures/clock-zh.png)](hidden-worlds/README.md)
+
+[中文导读](hidden-worlds/README.md) · [中文手稿](hidden-worlds/paper-zh.pdf) · [English guide](hidden-worlds/README.en.md) · [English PDF](hidden-worlds/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/hidden-worlds/experiment.zip) · [数据与复算](hidden-worlds/DATA.md)
+
 ## [多看一格，自旋 1 还藏得住吗？](common-dynamics/README.md)
 
 一边说共振里有自旋 1，另一边说高阶波叠加起来也行。要求它们各用同一套动力学解释不同能量、角度与偏振下的 138 项真实读数，双方都能过关。再请实验者看一格已经量过的数据，只回一个“是”字，就能把两边分开。这个字究竟回答了什么？

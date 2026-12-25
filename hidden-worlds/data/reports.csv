@@ -1,0 +1,7 @@
+record,jump,theta,stride,ports,first,degrees,components,loops,memory,rank,invisible
+amber,1,0,1,12,3,2,12,A–F–I–C–L–B–J–E–H–D–K–G,6,66,78
+plum,13,0,2,12,3,2,6+6,A–I–L–J–H–K | B–C–F–G–D–E,6,60,84
+jade,13,0,3,12,1,2,12,A–F–I–C–L–B–J–E–H–D–K–G,2,22,122
+blue,1,0,6,12,1,2,6+6,A–I–L–J–H–K | B–C–F–G–D–E,2,20,124
+copper,13,0.08726646259972,3,12,1,6,12,,4,44,100
+slate,13,0,1,36,1,4,36,,4,118,26
