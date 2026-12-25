@@ -1,0 +1,9 @@
+model,cut,systematic,experimental_chi2,predictive_chi2
+kf,inclusive,common,10.91201112194,8.442842091738
+kf,inclusive,independent,11.39053481018,8.107180887922
+kf,tight,common,5.0373984687,4.659099203069
+kf,tight,independent,5.008058729022,4.573664931116
+bare,inclusive,common,239.5469330514,33.68619528888
+bare,inclusive,independent,308.8772111715,34.01249989793
+bare,tight,common,481.1362185582,20.65263355796
+bare,tight,independent,538.5158041039,20.62118706152

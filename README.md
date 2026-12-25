@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [要认出一个粒子，得量几个数？](scattering-information/README.md)
+
+把 μ 子飞出的方向分成十格。先只许把概率相加，十格数据在设定的误差范围内至少需要 58.62% 的自旋 1 分波。改成先叠加振幅，完全不含自旋 1 的一组解，竟能和达到下限的配方在每格报出相同的截面。把第八格再分开，右边该有多少事件？一种说 41.6%，另一种说 83.6%。
+
+这篇研究随笔用 OPAL 和 SLD 的公开数据，追问误差和量子叠加怎样改变答案。在一个理想的单共振模型里，六个数就能反推质量、总宽度、未知自旋和四个有效耦合大小。多存第七个数，在文中的例子里却能把所需事件数降到约 1/220。未经同行评议。
+
+[![OPAL 的十格读数与两种构造。第八格内部的预报明显不同](scattering-information/figures/twins-zh.png)](scattering-information/README.md)
+
+[中文导读](scattering-information/README.md) · [中文手稿](scattering-information/paper-zh.pdf) · [English guide](scattering-information/README.en.md) · [English PDF](scattering-information/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/scattering-information/experiment.zip) · [数据与复算](scattering-information/DATA.md)
+
 ## [从散射零点能认出哪种弦态？](string-resonances/README.md)
 
 把一根开超弦激发到第六层。改变散射角，共振的贡献在五处消失。三个零点以前见过，两个是新的。只留下新的，竟然会给出负的耦合平方权重。补回第三层就见过的一个零点，自旋 7 的弦态与两个规范玻色子的相互作用强度就能定下来。
