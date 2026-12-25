@@ -1,0 +1,13 @@
+observable,size,groups,matchings
+spectrum,1,1,1
+spectrum,2,1,2
+spectrum,3,17,51
+spectrum,6,43,258
+spectrum,12,34,408
+free,1,613,613
+free,2,19,38
+free,3,5,15
+free,6,7,42
+free,12,1,12
+bath,1,684,684
+bath,2,18,36

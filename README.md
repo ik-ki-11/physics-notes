@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [宇宙只演一次，能听出地图和定律吗？](quiet-sky/README.md)
+
+两只听筒，一段落石声。山谷长什么样，声音走得多快，能一起猜出来吗？在九个地点组成的小世界里，一个精确的三点比值能区分全部 720 张地图。真让它听 65,536 帧，每张地图只给一段记录，它却只认对了 13 张。保留更多相关信息，连传播规律一起猜，在一组固定参数下认对了 719 张。换成连续随机抽取的参数，又测一轮，认对了 634 张。
+
+这篇研究随笔追踪了第一轮的那一次误判，还算出一对地图能借波源的空间关联伪装到什么程度。再走到望远镜前，用 BOSS DR12 的公开星系功率谱同时估计几何和增长，用另一份双谱测量检查三角形还带来多少信息。地图实验使用合成数据，巡天推断依赖模型。未经同行评议。
+
+[![同一份合成观测，单个比值和多组相关的辨认成绩相差悬殊](quiet-sky/figures/challenge-zh.png)](quiet-sky/README.md)
+
+[中文导读](quiet-sky/README.md) · [中文手稿](quiet-sky/paper-zh.pdf) · [English guide](quiet-sky/README.en.md) · [English PDF](quiet-sky/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/quiet-sky/experiment.zip) · [数据与复算](quiet-sky/DATA.md)
+
 ## [漏看一拍，宇宙怎么断成了两半？](hidden-worlds/README.md)
 
 十二个测站，每拍都听，画出一个大环。只听偶数拍，画出两个永远不通的六边形。住在里面的人能算对往后每一帧，却连两列波究竟在哪里相遇都说不准。让波换个轨，再补听两站，恰好两个零，把六张地图筛成一张。
