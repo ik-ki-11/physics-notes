@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [多看一格，自旋 1 还藏得住吗？](common-dynamics/README.md)
+
+一边说共振里有自旋 1，另一边说高阶波叠加起来也行。要求它们各用同一套动力学解释不同能量、角度与偏振下的 138 项真实读数，双方都能过关。再请实验者看一格已经量过的数据，只回一个“是”字，就能把两边分开。这个字究竟回答了什么？
+
+这篇研究随笔从 OPAL、LEP 和 SLD 的公开测量出发，把仪器误差和角度盲区算进去。一个比特够用，依赖双方已经共享的资料、固定的光子背景和共同极点等条件。即使用上全部 162 项，也有自旋 1 只占共振留数强度 1.88% 的解能过关。放宽背景后，还能构造出所有局部强度都相同、极点分波却不同的例子。未经同行评议。
+
+[![LEP 在 188.6 GeV 的角分布，两种解释在中央八格重合，最后向格预报相差四倍多](common-dynamics/figures/edge-zh.png)](common-dynamics/README.md)
+
+[中文导读](common-dynamics/README.md) · [中文手稿](common-dynamics/paper-zh.pdf) · [English guide](common-dynamics/README.en.md) · [English PDF](common-dynamics/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/common-dynamics/experiment.zip) · [数据与复算](common-dynamics/DATA.md)
+
 ## [要认出一个粒子，得量几个数？](scattering-information/README.md)
 
 把 μ 子飞出的方向分成十格。先只许把概率相加，十格数据在设定的误差范围内至少需要 58.62% 的自旋 1 分波。改成先叠加振幅，完全不含自旋 1 的一组解，竟能和达到下限的配方在每格报出相同的截面。把第八格再分开，右边该有多少事件？一种说 41.6%，另一种说 83.6%。

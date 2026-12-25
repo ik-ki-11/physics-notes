@@ -1,0 +1,2 @@
+anchor,k,trial,reference_se_min,reference_gap_min,core_se_max,augmented_se_max,other_bias_max,sum_shift_max,true_bin_floor,centre,error_cap,tolerance,passing_vector_T_max,exclusion_margin
+0.1064,47.12944630039,6.35,1.188673596002,7.54807733461,0.8597286000282,1.228194224925,0.8248890646797,0.4826771308507,0.1760862392332,0.1058670894038,0.017,2,3.293512014244,0.03537022296198
