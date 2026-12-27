@@ -2,6 +2,20 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [只问“能不能测”，能画出宇宙地图吗？](measure-again/README.md)
+
+实验室一项读数也不肯给。我只能点名两条边，问它能不能保证测出这两条边的符号乘积。允许实验室翻一格旧档案，它只答“能”或“不能”。这样问下去，最坏十问就能从 720 张图里认出它所在的那一张。把问题全部写在一封信里，却得问十八题。
+
+要是回信得等一年呢？同一套问题，分两轮最少十三题，三轮降到十一题，接下来连等两轮都省不下一题。第六轮才降到十题。
+
+回信如果最多抄错两位，一封信写六十题就能保证查清。要是实验室对两种问题一直判断反了，哪怕一题一题追问下去，也有两张地图永远分不开。
+
+姊妹篇《宇宙已经告诉了你答案，为什么还要再测一次？》从一份完整却来不及读的档案出发，计算用一次干涉换取读档时间所需的能量、刻度和精度。合成实验，未经同行评议。
+
+[![允许一至六轮信件往返，保证认图所需的最坏答复位数依次为 18、13、11、11、11、10。](measure-again/figures/mail-zh.png)](measure-again/README.md)
+
+[中文导读](measure-again/README.md) · [只问能不能测](measure-again/questions-zh.pdf) · [为什么要再测](measure-again/paper-zh.pdf) · [English guide](measure-again/README.en.md) · [Mapping](measure-again/questions-en.pdf) · [Measuring again](measure-again/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/measure-again/experiment.zip) · [数据与复算](measure-again/DATA.md)
+
 ## [每个人看到的宇宙都是真的，为什么拼不成一个宇宙？](gluing/README.md)
 
 三座测站各寄来一个数。任挑两封信，都能找出一张地图，按它接好线路，真的测到这两个数。拆开第三封信，720 张地图却全被淘汰了。
