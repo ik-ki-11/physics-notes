@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [每个人看到的宇宙都是真的，为什么拼不成一个宇宙？](gluing/README.md)
+
+三座测站各寄来一个数。任挑两封信，都能找出一张地图，按它接好线路，真的测到这两个数。拆开第三封信，720 张地图却全被淘汰了。
+
+再做 400 次实验。如果三台记录器都保留了两站的计数，只丢了试次编号，最少补多少信息才能找回三站的联合计数？看完表再编号，最坏要补 12 位。让仪器每次只做一次固定的加法，直接交出计数器的值，就要 13 位。文里做出了一台恰好够用的计数器，也找到了让它在第 401 次失手的两份记录。合成实验，未经同行评议。
+
+[![前两对测站要求三个隐藏选择相同，最后一对要求首尾相反。](gluing/figures/cycle-zh.png)](gluing/README.md)
+
+[中文导读](gluing/README.md) · [中文手稿](gluing/paper-zh.pdf) · [English guide](gluing/README.en.md) · [English PDF](gluing/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/gluing/experiment.zip) · [数据与复算](gluing/DATA.md)
+
 ## [只敲一次，怎么认出 720 张地图？](one-knock/README.md)
 
 雾里敲一声，只开一只听筒。第 5 拍读一个数，第 6 拍再读一个，720 张地图就能全部分开。换成有噪声的听筒，事情有点奇怪。有一套发射方案，任挑两张来考，误判率都能压到 5% 以内。可偏有三张，放在一起考，任何判法都过不了关。

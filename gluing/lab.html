@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>每个人看到的宇宙都是真的，为什么拼不成一个宇宙？</title>
+<style>
+:root{
+  --paper:#f6f5ef;--white:#fffefa;--ink:#142f42;--muted:#486073;--line:#d2dad7;
+  --sea:#03665f;--mint:#dcefe8;--rust:#a14019;--peach:#fbe7d9;--navy:#204459;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html[lang=zh-CN] [lang=en],html[lang=en] [lang=zh]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header,main,footer{max-width:1230px;padding-inline:36px;margin:auto}
+header{padding-top:18px}
+h1,h2,h3,p,figure{margin:0}
+h1{font:650 clamp(26px,3.15vw,39px)/1.3 Georgia,"Songti SC",serif;letter-spacing:-.024em;margin:21px 0 8px}
+h2{font-size:19px;line-height:1.38}
+p{margin-top:7px}
+.intro{max-width:62em;color:var(--muted)}
+.brand,.row,.spread,.actions,.tags,.tabbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.brand{justify-content:space-between}
+.brand{font-weight:680;font-size:13px;letter-spacing:.04em;border-bottom:1px solid #b6c7c7;padding-bottom:13px}
+.brand svg{width:44px;color:var(--sea)}
+button,input{font:inherit;color:inherit;background:var(--white);border:1px solid #abbdbf;border-radius:7px;min-height:37px;padding:5px 12px}
+button{font-weight:600;font-size:14px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--sea);color:var(--sea)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d59728;outline-offset:2px}
+button:active{transform:translateY(1px)}
+button.primary,button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button.primary:hover,button[aria-pressed=true]:hover{background:var(--navy)}
+code,.num,output,input{font-family:var(--mono);font-variant-numeric:tabular-nums}
+main{margin-top:22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:20px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:13px;background:var(--white);padding:21px;min-width:0}
+.step{display:inline-block;font:700 14px var(--mono);color:var(--rust);margin-right:.7em}
+.small,.actions,.note,footer{color:var(--muted);font-size:14px;line-height:1.55}
+.control{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0 8px}
+.control label{font-size:14px;font-weight:650}
+.control input[type=number]{width:4.2em;font-size:19px;padding:2px 4px 2px 8px;line-height:1.3;min-height:33px;color:inherit;font-weight:700;text-align:center}
+input[type=range]{appearance:auto;display:block;width:100%;min-height:25px;cursor:pointer;padding:0;margin:4px 0;accent-color:currentColor;border:0}
+.control .left{color:var(--sea)}
+.control .right{color:var(--rust)}
+.control .spread{gap:4px}
+.facts{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;color:var(--muted);font-size:13.5px}
+.facts strong{color:var(--ink)}
+#limit{font-size:13px;color:var(--rust);margin-top:5px}
+#limit:empty{display:none}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:15px 0 12px}
+table{width:100%;table-layout:fixed;border-spacing:3px;border-collapse:separate;text-align:center;line-height:1.24}
+caption{font-weight:700;font-size:15px;text-align:center;padding:0 0 4px}
+th{font-weight:560;color:var(--muted);font-size:13px}
+th:first-child{width:17%}
+td{padding:0;position:relative}
+.cell{font:650 18px/1.25 var(--mono);display:flex;align-items:center;justify-content:center;border-radius:5px;width:100%;min-height:39px;border:1px solid transparent;background:#edf1f2;color:var(--ink);padding:0}
+.cell.teal{color:var(--sea);background:var(--mint)}
+.cell.orange{color:var(--rust);background:var(--peach)}
+.cell.joint{color:white;background:var(--navy)}
+.cell.empty{color:#86959a;background:#f7f7f4;font-weight:400}
+.cell.mark{box-shadow:inset 0 0 0 2px var(--ink);outline:1px solid var(--white);outline-offset:-4px}
+.cell.mark.joint{box-shadow:inset 0 0 0 2px var(--ink);outline:2px solid #ffdf8b}
+button.cell{font-size:16px;min-height:34px}
+button.cell:hover,button.cell[aria-pressed=true]{background:var(--navy);color:white}
+.tags{gap:3px 14px;font-size:13px;color:var(--muted)}
+.key{display:inline-block;width:9px;height:9px;vertical-align:1px;margin-right:5px;border-radius:2px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.hint{color:var(--muted);font-size:13px;margin-top:5px}
+#sumLine{color:var(--ink);font-family:var(--mono);text-align:center;border-radius:6px;background:#f0f3f1;line-height:1.55;font-size:15px;padding:8px 6px}
+aside{display:grid;gap:16px;min-width:0}
+.ticket{border-radius:9px;background:var(--ink);padding:14px 16px;margin:14px 0;color:white}
+.ticket .spread{gap:5px}
+.ticket .label{font-size:14px;color:#d8e8e6}
+.ticket output{font-size:25px;font-weight:700;color:#ffdf8b;line-height:1.36}
+.ticket .bits{font:500 16px/1.5 var(--mono);letter-spacing:.12em;color:white}
+.ticket hr{margin:11px 0;border-color:#416174}
+.tabbar{gap:6px;margin-top:15px}
+.tabbar button{flex:1;white-space:nowrap;font-size:13px;padding-inline:5px}
+#formula{font:600 15px/1.4 var(--mono);margin-top:11px;color:var(--sea)}
+.probeLine{display:flex;gap:7px;margin-top:10px}
+#probe{min-width:0;flex:1;font-size:16px}
+#response{color:var(--sea);font-size:14px;line-height:1.45;min-height:1.45em;margin-top:8px}
+#response[data-state=bad]{color:var(--rust)}
+.collision h2{font-size:17px}
+.collision .actions{margin:11px 0 5px;gap:8px}
+.collision button{flex:1;font-family:var(--mono);font-size:15px}
+#weak{color:var(--rust);font-weight:700}
+details{margin-top:18px;border-top:1px solid #bccacb;padding:14px 0}
+summary{cursor:pointer;font-weight:650;font-size:15px}
+details p{max-width:71em}
+.scale{max-width:700px;margin-top:9px}
+.scale th:first-child{width:15%}
+.scale td{font:14px var(--mono);padding:5px 0;background:#e9eeec}
+.scale th{font-size:14px}
+footer{padding-block:16px 26px;border-top:1px solid var(--line);margin-top:8px;font-size:13px}
+@media(max-width:1050px){
+  header,main,footer{padding-inline:22px}.layout{grid-template-columns:minmax(0,1fr) 312px;gap:14px}
+  .panel{padding:16px}.strip{gap:7px}.control{gap:15px}.cell{font-size:16px}
+}
+@media(max-width:890px){
+  .layout{display:block}aside{grid-template-columns:1.1fr .9fr;align-items:start;margin-top:14px}
+  .strip{gap:14px}.cell{min-height:35px}
+}
+@media(max-width:620px){
+  header,main,footer{padding-inline:13px}.brand svg{width:34px}.brand{font-size:12px;gap:5px}
+  .brand .row{gap:6px}.brand button{padding:3px 8px}
+  h1{margin-top:15px}.intro{font-size:15px}main{margin-top:14px}
+  aside{grid-template-columns:1fr}.panel{padding:14px 12px}
+  .control{gap:14px;margin:14px 0 4px}.control .spread{gap:4px}.control label{font-size:13px}
+  .control input[type=number]{font-size:16px;width:3.4em;padding:4px}
+  .control .spread{flex-wrap:nowrap}.facts,.tags{font-size:12px}
+  .strip{gap:4px;margin-top:11px}caption{font-size:13px}
+  th{font-size:11px}th:first-child{width:19%}table{border-spacing:2px}
+  .cell,button.cell{min-height:32px;font-size:14px;border-radius:3px}
+  #sumLine{font-size:13px}
+  .scale td{font-size:12px}.scale th{font-size:12px}
+  h2{font-size:17px}.step{font-size:13px}.actions button{padding:4px 9px}
+}
+@media(max-width:380px){
+  header,main,footer{padding-inline:9px}.brand svg{display:none}.panel{padding:11px 8px}
+  .strip{gap:1px}.cell,button.cell{font-size:12px}th{font-size:10px}
+  .control label{font-size:12px}.scale th:first-child{width:11%}.scale td{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="row">
+    <svg viewBox="0 0 52 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M7 24 20 5 33 24Z M20 24 33 5 46 24Z"/>
+      <g fill="currentColor"><circle cx="7" cy="24" r="3"/><circle cx="20" cy="5" r="3"/><circle cx="33" cy="24" r="3"/></g>
+      <g fill="#a14019" stroke="#a14019"><circle cx="20" cy="24" r="3"/><circle cx="33" cy="5" r="3"/><circle cx="46" cy="24" r="3"/></g>
+    </svg>
+    <span lang="zh">物理随笔　/　离线实验</span><span lang="en">PHYSICS NOTES　/　OFFLINE LAB</span>
+  </div><button type="button" id="lang">English</button></div>
+  <h1><span lang="zh">每个人看到的宇宙都是真的，为什么拼不成一个宇宙？</span><span lang="en">Can three true reports describe an impossible world?</span></h1>
+  <p class="intro" lang="zh">400 次试验，三座测站。每两站都保留了同次读数的计数表，试次号却丢了。只靠这三张表，能把三站记录拼回去吗？</p>
+  <p class="intro" lang="en">Three stations ran 400 trials. Each pair kept a table of how often their readings occurred together, but the trial IDs are gone. Can those three tables recover the joint counts?</p>
+</header>
+<main>
+<div class="layout">
+<section class="panel">
+  <div class="spread">
+    <h2><span class="step">01</span><span lang="zh">改变三站记录</span><span lang="en">Vary the joint counts</span></h2>
+    <div class="actions">
+      <button id="random"><span lang="zh">随机换一组</span><span lang="en">Shuffle</span></button>
+      <button id="reset"><span lang="zh">复位</span><span lang="en">Reset</span></button>
+    </div>
+  </div>
+  <p class="small" lang="zh">拖动两个滑块。留意三站表里哪些数在变，再看看下面的双站表。</p>
+  <p class="small" lang="en">Move either slider. Watch what changes in the three-way counts, then compare the pair tables below.</p>
+  <div class="control">
+    <div class="left">
+      <div class="spread"><label for="m"><span lang="zh">左箱</span><span lang="en">Box A</span>　<i>m</i></label>
+      <input type="number" id="mNumber" min="0" max="52" value="16" aria-label="m"></div>
+      <input type="range" id="m" min="0" max="52" value="16" aria-label="m">
+    </div>
+    <div class="right">
+      <div class="spread"><label for="n"><span lang="zh">右箱</span><span lang="en">Box B</span>　<i>n</i></label>
+      <input type="number" id="nNumber" min="0" max="51" value="40" aria-label="n"></div>
+      <input type="range" id="n" min="0" max="51" value="40" aria-label="n">
+    </div>
+  </div>
+  <div class="facts">
+    <span><span lang="zh">共同格</span><span lang="en">Shared cell</span>　91 − m − n = <strong><output id="shared">35</output></strong></span>
+    <span><span lang="zh">合计</span><span lang="en">Total</span>　<strong><output id="total">400</output></strong></span>
+  </div>
+  <div id="limit" role="status"></div>
+  <div class="strip" id="joint">
+    <table id="jointMinus"></table><table id="jointZero"></table><table id="jointPlus"></table>
+  </div>
+  <div class="tags">
+    <span><i class="key" style="background:var(--sea)"></i><span lang="zh">左箱</span><span lang="en">Box A</span></span>
+    <span><i class="key" style="background:var(--rust)"></i><span lang="zh">右箱</span><span lang="en">Box B</span></span>
+    <span><i class="key" style="background:var(--navy)"></i><span lang="zh">共同格</span><span lang="en">Shared cell</span></span>
+    <span lang="zh">· 表示这两箱之外的组合，0 表示本次计数为零。</span>
+    <span lang="en">A dot lies outside both boxes. A zero is an allowed cell with no trials.</span>
+  </div>
+  <hr>
+  <h2><span class="step">02</span><span lang="zh">三张双站表，始终不变</span><span lang="en">Three pair tables stay fixed</span></h2>
+  <p class="hint" lang="zh">点选任一格，上方会框出它的三个加数。每次都沿没看到的那一站求和。</p>
+  <p class="hint" lang="en">Select a cell to outline the three terms above. Each sum runs over the missing station.</p>
+  <div class="strip" id="pairs">
+    <table id="xy"></table><table id="xz"></table><table id="yz"></table>
+  </div>
+  <div id="sumLine" aria-live="polite"></div>
+</section>
+<aside>
+<section class="panel">
+  <h2><span class="step">03</span><span lang="zh">再给一条消息</span><span lang="en">One extra message</span></h2>
+  <p class="small" lang="zh">这三份双站表恰有 <b id="count">2,678</b> 种三站计数填法。换一种发消息的规则，会差几位？</p>
+  <p class="small" lang="en">Exactly <b>2,678</b> joint tables fit. How many bits does the reporting rule cost?</p>
+  <div class="ticket">
+    <div class="spread"><span class="label"><span lang="zh">12 位　表内序号</span><span lang="en">12-bit index</span></span><output id="rank"></output></div>
+    <div id="rankBits" class="bits"></div><hr>
+    <div class="spread"><span class="label"><span lang="zh">13 位　加法校验</span><span lang="en">13-bit checksum</span></span><output id="checksum"></output></div>
+    <div id="checkBits" class="bits"></div>
+  </div>
+  <div class="tabbar">
+    <button id="mode13" aria-pressed="true"><span lang="zh">加法校验</span><span lang="en">Checksum</span></button>
+    <button id="mode12" aria-pressed="false"><span lang="zh">表内序号</span><span lang="en">Index</span></button>
+  </div>
+  <div id="formula"></div>
+  <p id="explain" class="small"></p>
+  <form id="decoder" novalidate>
+    <p class="hint"><label for="probe"><span lang="zh">输入十进制消息，反查整张三站表</span><span lang="en">Enter a decimal message to recover the table</span></label></p>
+    <div class="probeLine"><input id="probe" type="text" inputmode="numeric" maxlength="8" autocomplete="off" value="1208">
+      <button id="lookup" class="primary" type="submit"><span lang="zh">反查</span><span lang="en">Look up</span></button></div>
+    <div id="response" role="status"></div>
+  </form>
+</section>
+<section class="panel collision">
+  <h2><span lang="zh">试一个会撞车的校验</span><span lang="en">Try a collision</span></h2>
+  <p class="small" lang="zh">轮流点这两组。下面的 12 位校验给出同一个数，上方两种消息却能分开它们。</p>
+  <p class="small" lang="en">Switch between the two choices. The 12-bit rule below collides. Both messages above distinguish them.</p>
+  <div class="actions"><button id="pickA">(0, 0)</button><button id="pickB">(16, 40)</button></div>
+  <div class="num">(m + 102n) mod 4096 = <output id="weak"></output></div>
+  <p class="hint" lang="zh">这只说明这一条规则失败。排除所有更小模数需要另外的证明。</p>
+  <p class="hint" lang="en">This example rules out one rule. Excluding all smaller moduli requires a separate proof.</p>
+</section>
+</aside>
+</div>
+<details id="guide">
+  <summary><span lang="zh">为什么恰有 2,678 种？三个刻度从哪里来？</span><span lang="en">Why 2,678 tables? What are the three levels?</span></summary>
+  <div lang="zh" class="small">
+    <p>每次从九点双环的一张候选图出发。0 号站给出单位脉冲，第 2 拍把转角加倍，第 3 拍三站各读一次。图中的 −、0、+ 是各站从小到大的三个读数标签。中间标签 0 不一定代表零振幅。</p>
+    <p>三张双站表都说，低档和高档从未在同一次出现。因此 27 格里只有 15 格能填非零数。左箱在每一轴取前两档，右箱取后两档，两箱共用正中一格。</p>
+    <p>把三站都取低档的次数记为 m。沿任一轴与它相邻的格子都得填 52 − m，才能凑满 52。再走一步，另三个角又都得填 m。右箱从三站都取高档的次数 n 出发，同理得到 51 − n 和 n。最后，正中那格只能填 91 − m − n。</p>
+    <p>反过来，只要这些计数都是非负整数，沿任一轴求和就能得到原表。因此 0 ≤ m ≤ 52、0 ≤ n ≤ 51、m + n ≤ 91，共有 53 × 52 − (1 + 2 + … + 12) = 2,678 种填法。这里恢复的是计数，试次的先后顺序已经丢失。</p>
+  </div>
+  <div lang="en" class="small">
+    <p>Each trial uses a candidate matching of the nine-site double ring. Send a unit pulse from station 0, double the turn at tick 2 and read all three stations at tick 3. The labels −, 0, + order the possible readings used here. The middle level need not be zero amplitude.</p>
+    <p>All three pair tables show that low and high never occur together. Only 15 of the 27 cells can have positive counts. Box A uses the lower two levels of each axis, B the upper two. They share the middle cell.</p>
+    <p>Let m count trials where all three readings are low. Its three neighbors along the axes must each contain 52 − m to give the required sum of 52. One more step gives m again at each of three corners. Similarly, start box B with n trials where all three readings are high. This gives 51 − n and then n. The shared cell must contain 91 − m − n.</p>
+    <p>Conversely, any nonnegative integer counts of this form give the original pair tables. For integers 0 ≤ m ≤ 52, 0 ≤ n ≤ 51 and m + n ≤ 91 there are 53 × 52 − (1 + 2 + … + 12) = 2,678 possibilities. This recovers counts. The order of the trials is lost.</p>
+  </div>
+  <table class="scale"><caption><span lang="zh">读数刻度，单位为 0.97³ / (2 × 101⁴)</span><span lang="en">Readings in units of 0.97³ / (2 × 101⁴)</span></caption>
+    <thead><tr><th></th><th>−</th><th>0</th><th>+</th></tr></thead>
+    <tbody><tr><th>X</th><td>−31799180</td><td>0</td><td>8596780</td></tr>
+      <tr><th>Y</th><td>80952011</td><td>92139201</td><td>99565991</td></tr>
+      <tr><th>Z</th><td>80952011</td><td>92139201</td><td>99565991</td></tr></tbody>
+  </table>
+</details>
+</main>
+<footer><span lang="zh">物理随笔　·　合成数据　·　未经同行评议　·　可离线使用</span><span lang="en">Physics notes　·　Synthetic data　·　Not peer reviewed　·　Works offline</span></footer>
+<script>
+"use strict";
+// Pure integer model. Indices 0,1,2 mean lower, middle and upper.
+const levels = [0,1,2], pairs = ["xy","xz","yz"];
+const coords = levels.flatMap(x=>levels.flatMap(y=>levels.map(z=>[x,y,z])));
+const checksum = (m,n)=>((3*m-1600*n)%5430+5430)%5430;
+const weak = (m,n)=>(m+102*n)%4096;
+const kind = ([x,y,z])=>{
+  const a=Math.min(x,y,z), b=Math.max(x,y,z);
+  if(a===1&&b===1)return "joint";
+  if(b<2)return "teal";
+  if(a>0)return "orange";
+  return "empty";
+};
+function joint(m,n){
+  return coords.map(v=>{
+    const s=v[0]+v[1]+v[2];
+    switch(kind(v)){
+      case "joint": return 91-m-n;
+      case "teal": return s%2===0 ? m : 52-m;
+      case "orange": return s%2===0 ? n : 51-n;
+      default: return 0;
+    }
+  });
+}
+const offsets = pairs.map((_,p)=>levels.flatMap(i=>levels.map(j=>levels.map(k=>
+  p===0 ? 9*i+3*j+k : p===1 ? 9*i+3*k+j : 9*k+3*i+j
+))));
+const sum = a=>a.reduce((s,v)=>s+v,0);
+function project(table,columns){
+  return columns.map(index=>sum(index.map(k=>table[k])));
+}
+const expected=[52,52,0,52,91,51,0,51,51];
+const all=[], byCode=new Map(), byPair=new Map();
+for(let m=0;m<=52;m++)for(let n=0;n<=51&&m+n<=91;n++){
+  const table=joint(m,n), code=checksum(m,n), rank=all.length;
+  if(sum(table)!==400||Math.min(...table)<0||table[0]!==m||table[26]!==n||
+      offsets.some(o=>project(table,o).some((v,i)=>v!==expected[i]))||byCode.has(code)){
+    throw new Error("Invalid joint table or checksum collision");
+  }
+  const entry={m,n,code,rank};
+  byCode.set(code,entry);byPair.set(m+","+n,entry);all.push(entry);
+}
+if(all.length!==2678||weak(0,0)!==weak(16,40))throw new Error("Invalid count or example");
+
+// Browser controls.
+const el=id=>document.getElementById(id);
+const write=(id,v)=>{el(id).textContent=v};
+const pressed=(id,state)=>el(id).setAttribute("aria-pressed",String(state));
+const suffix=["−","₀","+"], slices=["jointMinus","jointZero","jointPlus"];
+const axis=(letter,i)=>letter.toUpperCase()+suffix[i];
+const labelXYZ=v=>v.map((t,i)=>axis("XYZ"[i],t)).join(" ");
+let zh=true, mode=13, current=byPair.get("16,40"), focusPair=0, focusCell=4, limited=false;
+const tr=(c,e)=>zh?c:e;
+const jointCells=[], pairCells=[];
+function grid(id,title,a,b,fill){
+  const table=el(id);
+  table.createCaption().textContent=title;
+  const head=table.createTHead().insertRow();
+  function th(row,scope,txt){
+    const h=document.createElement("th");h.scope=scope;h.textContent=txt;row.appendChild(h);
+  }
+  th(head,"col","");
+  for(const j of levels)th(head,"col",axis(b,j));
+  const body=table.createTBody();
+  for(const i of levels){
+    const row=body.insertRow();
+    th(row,"row",axis(a,i));
+    for(const j of levels)fill(row.insertCell(),i,j);
+  }
+}
+slices.forEach((id,x)=>grid(id,axis("X",x),"y","z",(td,y,z)=>{
+  const k=9*x+3*y+z, v=coords[k], span=document.createElement("span");
+  span.className="cell "+kind(v);
+  span.dataset.testid="joint-"+v.join("");
+  span.title=labelXYZ(v);
+  td.appendChild(span);jointCells.push(span);
+}));
+pairs.forEach((id,p)=>{
+  const cells=[];pairCells.push(cells);
+  grid(id,id.toUpperCase(),id[0],id[1],(td,i,j)=>{
+    const k=i*3+j, button=document.createElement("button");
+    button.type="button";button.className="cell";
+    button.title=axis(id[0],i)+" "+axis(id[1],j);
+    button.dataset.testid=id+"-"+i+j;
+    button.onclick=()=>{focusPair=p;focusCell=k;draw()};
+    td.appendChild(button);cells.push(button);
+  });
+});
+function rule(){
+  const add=mode===13;
+  pressed("mode13",add);pressed("mode12",!add);
+  write("formula",add?"(3m − 1600n) mod 5430":tr("先排 m，再排 n　0 … 2677","Sort by m, then n　0 … 2677"));
+  write("explain",add?tr(
+    "每次碰到三个低档就加 3，三个高档就减 1600，其余加 0。最后取余。全部 2,678 组校验值互不相同。",
+    "Add 3 for three low readings, subtract 1600 for three high ones, and add zero otherwise. The remainders differ for all 2,678 tables."
+  ):tr(
+    "排好全部合法填法，从 0 开始编号。12 位够用，11 位最多只能表示 2,048 种。",
+    "Number all feasible tables starting at zero. Twelve bits suffice. Eleven bits hold only 2,048 names."
+  ));
+}
+function draw(){
+  const {m,n,code,rank}=current, table=joint(m,n);
+  for(const id of ["m","mNumber"])el(id).value=m;
+  for(const id of ["n","nNumber"])el(id).value=n;
+  write("shared",table[13]);write("total",sum(table));
+  write("limit",limited?tr("共同格不能为负，已相应调低另一项。","The other count was lowered to keep the shared cell nonnegative."):"");
+  const marks=offsets[focusPair][focusCell];
+  jointCells.forEach((span,k)=>{
+    span.classList.toggle("mark",marks.includes(k));
+    span.textContent=kind(coords[k])==="empty"?"·":table[k];
+    span.dataset.value=table[k];
+  });
+  pairCells.forEach((cells,p)=>{
+    project(table,offsets[p]).forEach((v,i)=>{
+      const b=cells[i];
+      b.textContent=v;
+      b.setAttribute("aria-pressed",String(p===focusPair&&i===focusCell));
+      b.setAttribute("aria-label",b.title+" = "+v);
+    });
+  });
+  const vals=marks.map(k=>table[k]);
+  write("sumLine",pairCells[focusPair][focusCell].title+"　"+vals.join(" + ")+" = "+sum(vals));
+  write("rank",rank);write("checksum",code);write("weak",weak(m,n));
+  write("rankBits",rank.toString(2).padStart(12,"0"));
+  write("checkBits",code.toString(2).padStart(13,"0"));
+  pressed("pickA",m===0&&n===0);pressed("pickB",m===16&&n===40);
+}
+function setEntry(entry,clamped=false){
+  current=entry;limited=clamped;
+  el("probe").value=mode===13?entry.code:entry.rank;
+  write("response","");el("response").dataset.state="";
+  draw();
+}
+function select(axisName,raw){
+  if(raw===""||!Number.isFinite(+raw)){draw();return}
+  let {m,n}=current;
+  const x=Math.max(0,Math.round(+raw));
+  if(axisName==="m")m=Math.min(52,x);else n=Math.min(51,x);
+  const clamped=m+n>91;
+  if(clamped){if(axisName==="m")n=91-m;else m=91-n}
+  setEntry(byPair.get(m+","+n),clamped);
+}
+for(const k of ["m","n"]){
+  el(k).oninput=e=>select(k,e.target.value);
+  el(k+"Number").onchange=e=>select(k,e.target.value);
+}
+el("random").onclick=()=>setEntry(all[(current.rank+1+Math.floor(Math.random()*(all.length-1)))%all.length]);
+el("reset").onclick=()=>{
+  focusPair=0;focusCell=4;mode=13;rule();setEntry(byPair.get("16,40"));
+};
+el("pickA").onclick=()=>setEntry(byPair.get("0,0"));
+el("pickB").onclick=()=>setEntry(byPair.get("16,40"));
+for(const bits of [12,13])el("mode"+bits).onclick=()=>{mode=bits;rule();setEntry(current)};
+el("decoder").onsubmit=e=>{
+  e.preventDefault();
+  const raw=el("probe").value.trim(), max=mode===13?5429:2677;
+  const v=/^[0-9]+$/.test(raw)?Number(raw):-1;
+  const entry=mode===13?byCode.get(v):all[v];
+  if(entry){
+    setEntry(entry);el("response").dataset.state="ok";
+    write("response",tr("已还原","Recovered")+"　m = "+entry.m+", n = "+entry.n);
+  }else{
+    el("response").dataset.state="bad";
+    write("response",v<0||v>max?tr("请输入整数 0 到 ","Enter an integer from 0 to ")+max+tr("。","."):
+      tr("这条校验值没有对应的填法。","No feasible table has this checksum."));
+  }
+};
+el("lang").onclick=()=>{
+  zh=!zh;
+  document.documentElement.lang=zh?"zh-CN":"en";write("lang",tr("English","中文"));
+  document.title=document.querySelector("h1 [lang="+tr("zh","en")+"]").textContent;
+  write("response","");rule();draw();
+};
+rule();draw();
+</script>
+</body>
+</html>
