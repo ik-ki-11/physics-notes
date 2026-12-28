@@ -1,0 +1,5 @@
+# Rebuild the illustrations and PDFs. The main checks use the Python 3.10+ standard library.
+matplotlib==3.11.2
+typst==0.15.2
+numpy==2.5.5
+scipy==1.18.1

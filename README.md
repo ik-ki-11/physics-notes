@@ -2,6 +2,18 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [能从不确定性的下界，知道世界必须是什么样吗？](uncertainty/README.md)
+
+实验员给我两颗粒子，说他把同一个态独立制备了两次。只看第一颗，他说得通。只看第二颗，也说得通。两颗放在一起，我却能检验他说的那句“独立制备了两次”。
+
+假如另一台机器每对发两个正交态，两台都能把单颗做成完全一样。在六维的例子里，要把误报和漏报都压到 5% 以内，只能留经典记录，最少得等 2494 对。第一颗能留一个量子比特到第二颗来，降到 1192 对。若允许偶尔存三个，每对平均只用一个，884 对就够。
+
+[![两张六乘六的抽签表，横看竖看都均匀。右边第二次不准抽到同一个标签。](uncertainty/figures/twins-zh.png)](uncertainty/repeat-zh.pdf)
+
+四篇从同一个猜想出发。独立重复能让概率的平方进入平均分。借助这个平方，可以用一个损失下界检验一份报告能否实现。接着，就轮到独立性本身受检验了。含公开实验的汇总计数与合成算例，未经同行评议。
+
+[中文导读](uncertainty/README.md) · [Ⅰ 经验与先验](uncertainty/paper-zh.pdf) · [Ⅱ 盒子里的维数](uncertainty/box-zh.pdf) · [Ⅲ 世界自洽吗](uncertainty/world-zh.pdf) · [Ⅳ 同一个实验](uncertainty/repeat-zh.pdf) · [English guide](uncertainty/README.en.md) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/uncertainty/experiment.zip) · [数据与复算](uncertainty/DATA.md)
+
 ## [只问“能不能测”，能画出宇宙地图吗？](measure-again/README.md)
 
 实验室一项读数也不肯给。我只能点名两条边，问它能不能保证测出这两条边的符号乘积。允许实验室翻一格旧档案，它只答“能”或“不能”。这样问下去，最坏十问就能从 720 张图里认出它所在的那一张。把问题全部写在一封信里，却得问十八题。

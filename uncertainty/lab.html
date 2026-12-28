@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:">
+<title>不确定性的下界 · 物理随笔</title>
+<style>
+:root{--navy:#102e40;--muted:#486173;--teal:#046a60;--blue:#225e91;--rust:#a73a20;--warm:#fff0e7;--mint:#e1f4ef;--pale:#eff5f8;--line:#d5e0e5;--gold:#ffc873}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f6;color:var(--navy);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:white}
+.wrap{width:min(1144px,92vw);margin:auto}
+.top{display:flex;align-items:center;gap:1.05em;padding:1.2em 0 1.05em}
+.mark{width:52px;flex:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.23rem,2.65vw,1.8rem);line-height:1.32;letter-spacing:.01em}
+h2{font-size:clamp(1.45rem,3.3vw,2.06rem);line-height:1.35;letter-spacing:-.012em}
+h3{font-size:1.07rem;line-height:1.45}
+.top small,.kicker{font-size:.76rem;letter-spacing:.105em;font-weight:680}
+.top small{color:#a2d8d0;display:block;margin-bottom:.18em}
+.kicker{color:var(--teal);margin:0 0 .5em}
+.top button{margin-left:auto;background:transparent;border-color:#608296;color:white}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:end}
+button,input,select{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select{border:1px solid #c0d1d7;background:white;color:var(--navy);font-size:.9rem;font-weight:630;border-radius:8px;padding:.57em .94em;cursor:pointer;line-height:1.4;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d18939;outline-offset:3px}
+button:hover,select:hover{border-color:var(--teal);background:var(--pale)}
+button.on,button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:disabled{opacity:.48;cursor:default}
+nav button{background:#214353;border:0;color:#edfafb;flex:1;border-radius:10px 10px 0 0;padding:.75em .45em;min-height:48px}
+nav button[aria-pressed=true]{color:var(--navy);background:#f5f7f6}
+nav button:hover,.top button:hover{background:#315b6b}
+nav button[aria-pressed=true]:hover{background:#f5f7f6}
+main{padding:2.15em 0}
+.hero{display:flex;gap:1em;align-items:flex-start;justify-content:space-between;margin-bottom:1.25em}
+.hero p{max-width:77ch;color:var(--muted);margin-top:.48em}
+.hero button{flex:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:1.18em;margin:1.05em 0}
+.grid.equal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:1.32em 1.45em;background:white;border:1px solid var(--line);border-radius:16px;min-width:0;box-shadow:0 4px 12px #102e4005}
+.card h3+*{margin-top:.86em}
+.card p,.help,.note{font-size:.93rem}
+.help,.note{color:var(--muted)}
+.hint{margin-top:1em;padding:.86em 1.07em;background:var(--pale);border-radius:9px;font-size:.93rem}
+.fact,.warn{padding:.85em 1em;border-radius:9px;font-size:.95rem;margin-top:1em;color:#074f48;background:var(--mint)}
+.warn{background:var(--warm);color:#86311e}
+.fine,.key{color:var(--muted);font-size:.83rem;line-height:1.58}
+.key{display:flex;gap:8px 18px;flex-wrap:wrap}
+.key span:before{content:"";display:inline-block;margin:0 6px 2px 0;width:15px;border-top:3px solid var(--c)}
+.actions{display:flex;gap:.5em;flex-wrap:wrap;align-items:center;margin:.82em 0}
+label{display:block;font-weight:600;font-size:.92rem;margin:.97em 0 .45em}
+label .lr{display:flex;justify-content:space-between;gap:.5em}
+input[type=range]{display:block;width:100%;height:29px;margin:.33em 0 0;cursor:pointer}
+output{min-width:4ch;white-space:nowrap;color:var(--teal);font-family:ui-monospace,monospace;font-size:.97rem}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:.65em;margin:1.07em 0}
+.metric{min-width:0;background:var(--pale);padding:.78em .9em;border-radius:10px}
+.metric small{font-size:.79rem;color:var(--muted);line-height:1.35;display:block;margin-bottom:.35em}
+.metric b{font-size:1.16rem;line-height:1.3;overflow-wrap:anywhere}
+.metric.green{background:var(--mint);color:var(--teal)}
+.metric.red{background:var(--warm);color:var(--rust)}
+.metric.blue{background:#e6f0fa;color:var(--blue)}
+.metric.green small,.metric.red small,.metric.blue small{color:inherit}
+.chart{display:block;width:100%;height:auto;margin:1.02em 0 .85em;overflow:visible}
+.chart text{font-family:inherit;font-size:14px;fill:#426276}
+.eq{font-family:Georgia,"Times New Roman",serif;font-size:1.06rem;line-height:1.57;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:.9rem;line-height:1.45;margin:.95em 0}
+th,td{text-align:right;padding:.51em .48em;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:.84rem;font-weight:670}
+th:first-child,td:first-child{text-align:left}
+tr.focal{background:var(--mint);color:var(--teal);font-weight:bold}
+.bars{display:grid;gap:.62em;margin:1.22em 0}
+.bar{display:grid;grid-template-columns:48px 1fr 84px;align-items:center;gap:.58em;font-size:.9rem}
+.bar>b{text-align:right}
+.bar>div{height:14px;overflow:hidden;border-radius:5px;background:var(--pale)}
+.bar i{height:100%;display:block;background:var(--blue);border-radius:4px}
+.bar.special i{background:var(--rust)}.bar.best i{background:var(--teal)}
+.tray{background:var(--pale);border-radius:10px;padding:.75em;display:flex;flex-wrap:wrap;gap:.39em}
+.tray span{display:grid;place-items:center;background:white;width:1.65em;height:1.68em;color:#536b79;border-radius:5px;line-height:1}
+.tray .z{background:var(--blue);color:white}.tray .x{background:var(--rust);color:white}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.cells label{margin:.23em 0 0;background:var(--pale);padding:.65em .75em;border-radius:9px}
+.cells label.diag{background:var(--mint)}
+.cells .lr{font-size:.89rem}.cells output{color:var(--navy)}
+.em{font-size:1.03rem;font-weight:680;color:var(--teal)}
+details{border-top:1px solid var(--line);padding-top:.7em;margin-top:1em}
+summary{font-size:.94rem;cursor:pointer;color:var(--blue);font-weight:660}
+details p{padding:.35em 0}
+.tag{font-size:.78rem;border-radius:6px;background:var(--pale);padding:.25em .55em;color:var(--blue);font-weight:bold}
+footer{border-top:1px solid var(--line);font-size:.85rem;line-height:1.6;color:var(--muted);padding:1.5em 0 3em}
+code{font-family:ui-monospace,monospace;overflow-wrap:anywhere;font-size:.92em}
+@media(max-width:835px){.grid,.grid.equal{grid-template-columns:1fr}.grid{gap:.95em}.wrap{width:min(94vw,690px)}.card{padding:1.14em 1.2em}main{padding:1.3em 0}nav button{font-size:.81em}.mark{width:44px}.top{gap:.78em}nav{gap:4px}}
+@media(max-width:545px){.mark{display:none}nav button{flex:1 1 28%;border-radius:7px;min-height:42px;padding:.6em .38em}nav{padding-bottom:.66em}body{font-size:15px}.top small{font-size:.67rem}.hero{gap:.48em}.hero button{font-size:.82rem;padding:.48em .6em}.card{padding:1em}.metrics{gap:.45em}.metric{padding:.6em .73em}.metric b{font-size:1.08rem}.chart text{font-size:16px}table,th{font-size:.8rem}td,th{padding:.47em .24em}.cells label{padding:.59em}.top button{padding:.45em .72em}.hero p{font-size:.93rem}.actions button{font-size:.85rem;padding:.5em .66em}.chart{margin-top:1.3em}}
+.bar.storage{grid-template-columns:minmax(72px,25%) 1fr 60px}.storage.active{font-weight:700;color:var(--teal)}.case-select{display:flex;flex-wrap:wrap;gap:.45rem}.case-select button{font-size:.88rem;padding:.48em .83em;flex:1 0 auto}.case-select .on{border-color:var(--teal)}
+@media screen and (min-width:430px) and (max-width:760px){nav button{flex:1 1 22%;border-radius:7px;font-size:.84rem}nav{padding-bottom:.66em}}
+@media print{body{background:white}button,nav,input[type=range]{display:none}.wrap{width:100%}.card{break-inside:avoid}header{background:white;color:var(--navy)}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top">
+<svg class="mark" viewBox="0 0 56 52" aria-hidden="true"><path d="M8 40L25 9 47 40Z" fill="none" stroke="#91c1ca" stroke-width="2.5"/><circle cx="8" cy="40" r="6" fill="#89dfcb"/><circle cx="25" cy="9" r="6" fill="#ffc873"/><circle cx="47" cy="40" r="6" fill="white"/></svg>
+<div><small id="brand"></small><h1 id="main-title"></h1></div>
+<button id="language" type="button"></button>
+</div>
+<nav id="tabs"></nav></div></header>
+<main class="wrap"><div id="intro"></div><div id="app"></div>
+<noscript>请在浏览器中启用 JavaScript。此页无需联网。 / JavaScript is required for this offline lab.</noscript></main>
+<footer class="wrap" id="footer"></footer>
+<script>
+'use strict';
+const DATA = {"trace":[[2131765,3,1],[2104407,2,1],[2094379,2,1],[2086723,2,1],[2078668,2,0],[2090324,0,1],[2089939,3,1],[2089761,1,1],[2081716,2,1],[2073212,2,0],[2085066,2,0],[2097014,2,1],[2088409,0,1],[2088287,2,1],[2079324,0,1],[2079407,2,1],[2069979,2,1],[2060950,1,0],[2072351,2,1],[2063316,0,1],[2063481,2,1],[2054005,3,1],[2054427,1,0],[2066136,2,1],[2057043,3,1],[2056944,1,1],[2047615,3,1],[2047574,1,1],[2037868,2,1],[2027363,1,0],[2041955,1,1],[2033400,1,0],[2046020,3,1],[2045536,2,1],[2036886,1,1],[2028455,1,1],[2020037,3,1],[2019621,1,0],[2031763,1,1],[2023271,0,1],[2022879,2,1],[2014291,3,1],[2013925,1,1],[2005425,2,0],[2017573,0,1],[2017026,3,1],[2016627,1,0],[2028999,0,1],[2028554,0,1],[2028050,0,1],[2027461,3,1],[2026553,0,1],[2025598,2,1],[2017878,0,1],[2017008,1,0],[2029415,0,1],[2028455,2,0],[2041873,3,1],[2041217,1,1],[2032340,3,1],[2031397,0,1],[2030128,0,1],[2028305,0,1],[2025503,1,0],[2043475,0,1],[2043364,0,1],[2044083,0,1],[2046703,1,0],[2056315,0,1],[2057294,2,1],[2041524,0,1],[2060037,0,1],[2042270,0,1],[2054590,1,1],[2041362,1,1],[2049500,2,0],[2039251,1,0],[2053672,1,0],[2066019,2,0],[2079997,3,1],[2080149,0,1],[2080206,2,1],[2070686,1,0],[2083078,0,1],[2082957,0,1],[2083903,1,1],[2074947,0,1],[2074583,1,1],[2065991,1,1],[2054823,2,1],[2043977,3,1],[2043924,3,1],[2044698,1,1],[2030879,0,1],[2031408,3,1],[2036211,3,1],[2045940,2,1],[2040490,1,1],[2015663,0,1],[2015137,2,0],[2027940,1,0],[2040926,2,1],[2032134,3,1],[2031601,0,1],[2031037,0,1],[2030264,0,1],[2029693,3,1],[2029107,3,1],[2028631,0,1],[2028448,0,1],[2025088,0,1],[2022569,1,0],[2035959,1,0],[2051204,2,1],[2041266,3,1],[2039462,3,1],[2037112,3,1],[2034243,3,1],[2030592,0,1],[2021601,0,1],[2020340,1,0],[2043201,3,1],[2061820,0,1],[2061189,1,0],[2073715,0,1],[2073505,3,1],[2073401,0,1],[2073173,0,1],[2072965,0,1],[2072842,2,1],[2063104,2,1],[2053880,3,1],[2053495,2,1],[2044259,2,0],[2057496,3,1],[2057063,3,1],[2056711,3,1],[2056416,1,1],[2047085,2,0],[2060214,2,1],[2051054,2,1],[2041882,0,1],[2041320,2,1],[2032013,1,0],[2045726,3,1],[2045007,3,1],[2044442,3,1],[2043880,0,1],[2043507,0,1],[2043142,2,0],[2056498,0,1],[2056227,1,0],[2069587,0,1],[2069471,2,0],[2082571,1,1],[2072986,3,1],[2072804,0,1],[2072861,1,1],[2062700,2,1],[2053093,0,1],[2052793,2,1],[2043268,2,1],[2033859,2,1],[2024413,0,1],[2023925,1,1],[2014292,3,1],[2013839,1,0],[2027459,2,1],[2017923,0,1],[2017392,3,1],[2016960,3,1],[2016375,0,1],[2016031,3,1],[2015720,0,1],[2015229,2,0],[2028932,0,1],[2028657,2,0],[2042280,1,0],[2055897,3,1],[2055747,3,1],[2055569,2,1],[2045492,2,0],[2058928,0,1],[2058773,0,1],[2058620,2,1],[2048650,2,0],[2062242,0,1],[2062290,3,1],[2062227,2,0],[2075997,1,0],[2089073,3,1],[2091250,2,0],[2108417,3,1],[2108261,3,1],[2106510,3,1],[2104653,1,1],[2094035,0,1],[2092574,3,1],[2092110,3,1],[2092555,3,1],[2091763,1,1],[2082579,2,1],[2073116,0,1],[2072330,0,1],[2071717,3,1],[2071241,0,1],[2070825,2,1],[2060869,3,1],[2060452,1,0],[2074522,1,1],[2064713,1,1],[2054683,1,1],[2044302,3,1],[2044078,1,0],[2058363,0,1],[2058142,1,0],[2072552,3,1],[2072365,3,1],[2071796,0,1],[2071175,0,1],[2070841,1,1],[2060727,2,1],[2050589,1,0],[2064951,0,1],[2064532,1,0],[2078912,0,1],[2078457,3,1],[2077974,2,0],[2092053,1,1],[2082403,0,1],[2082214,0,1],[2081829,2,1],[2071891,0,1],[2071460,3,1],[2071079,0,1],[2070304,2,0],[2084134,0,1],[2083717,2,0],[2097084,3,1],[2096323,3,1],[2095726,1,1],[2086908,1,0],[2100229,0,1],[2098744,0,1],[2100264,0,1],[2098962,1,0],[2111637,1,0],[2125349,3,1],[2123038,0,1],[2119531,1,1],[2116509,1,0],[2129765,0,1],[2127989,2,1],[2120392,3,1],[2119595,3,1],[2118967,2,1],[2108332,1,1],[2099359,1,1],[2090598,0,1],[2089540,0,1],[2088105,2,1],[2080423,1,1],[2070358,2,1],[2060410,1,1],[2050049,1,0],[2065282,3,1],[2064705,3,1],[2064033,0,1],[2063279,3,1],[2062658,3,1],[2062152,1,0],[2076573,2,1],[2066613,3,1],[2065973,1,1],[2055955,3,1],[2055397,0,1],[2054951,3,1],[2054624,3,1],[2054423,1,0],[2068868,0,1],[2068775,1,0],[2082748,0,1],[2082658,0,1],[2083082,1,0],[2095907,3,1],[2095881,1,1],[2083840,0,1],[2083232,1,1],[2076922,1,0],[2085639,1,1],[2076620,3,1],[2074621,1,0],[2089449,3,1],[2087370,1,1],[2079981,1,1],[2072370,0,1],[2071896,1,0],[2086294,3,1],[2085584,0,1],[2085208,3,1],[2085623,3,1],[2087687,3,1],[2092942,0,1],[2089903,2,1],[2074969,1,1],[2064026,1,1],[2053384,2,1],[2042856,2,1],[2032185,1,0],[2047049,2,1],[2036583,0,1],[2036098,2,0],[2051099,3,1],[2050426,3,1],[2049859,1,0],[2064113,2,1],[2054846,3,1],[2054155,1,0],[2068970,1,1],[2059428,3,1],[2058622,2,0],[2073834,0,1],[2072667,3,1],[2071675,2,1],[2061865,0,1],[2061130,1,0],[2075970,3,1],[2074591,2,1],[2064869,2,0],[2080022,3,1],[2077695,1,0],[2095235,2,1],[2085943,2,0],[2103024,0,1],[2100675,2,0],[2116757,2,0],[2133624,2,0],[2148548,3,1],[2148263,3,1],[2147951,3,1],[2147613,1,0],[2163663,1,1],[2152591,0,1],[2152323,3,1],[2151982,0,1],[2151620,1,1],[2140439,2,1],[2129579,2,0],[2145647,0,1],[2145141,2,1],[2134054,2,1],[2123361,0,1],[2122566,3,1],[2121882,0,1],[2121301,2,0],[2137732,0,1],[2137226,0,1],[2136734,2,0],[2153423,3,1],[2153056,0,1],[2152753,2,0],[2169162,3,1],[2168873,2,1],[2157425,3,1],[2157125,1,0],[2173602,2,0],[2189827,1,1],[2178480,0,1],[2178179,0,1],[2177881,0,1],[2177792,2,0],[2194103,1,0],[2210346,2,0],[2226946,1,0],[2243196,1,0],[2259396,0,1],[2259778,1,1],[2248211,3,1],[2248335,0,1],[2248026,3,1],[2247690,1,1],[2236252,1,0],[2252770,2,0],[2269272,1,1],[2257296,1,1],[2245483,2,0],[2261049,2,1],[2250282,0,1],[2250119,3,1],[2250081,0,1],[2250180,2,0],[2265603,0,1],[2266064,2,1],[2254811,2,1],[2243437,2,0],[2259540,2,1],[2248725,1,1],[2237328,1,0],[2254262,0,1],[2253805,3,1],[2253391,0,1],[2253039,0,1],[2252787,3,1],[2252675,3,1],[2252739,0,1],[2253124,3,1],[2253319,2,0],[2270290,2,0],[2285600,0,1],[2288009,0,1],[2293301,2,1],[2272555,3,1],[2272927,0,1],[2273529,3,1],[2274343,3,1],[2274904,1,1],[2262660,3,1],[2263266,3,1],[2262903,1,0],[2282017,3,1],[2280875,3,1],[2279831,0,1],[2278868,2,1],[2267536,3,1],[2266826,0,1],[2265978,1,1],[2254524,0,1],[2254019,0,1],[2253290,0,1],[2252470,0,1],[2251515,1,1],[2241540,0,1],[2242841,3,1],[2242531,1,1],[2230143,0,1],[2230007,0,1],[2229859,2,1],[2217209,0,1],[2217107,2,1],[2204616,3,1],[2204392,0,1],[2204255,0,1],[2204055,2,1],[2191643,2,1],[2179256,2,0],[2196903,0,1],[2196546,1,1],[2184323,0,1],[2184022,2,1],[2171667,0,1],[2171303,2,1],[2158834,2,1],[2146615,1,0],[2164345,3,1],[2164054,1,1],[2151568,3,1],[2151119,1,1],[2139118,0,1],[2138567,1,1],[2126656,1,0],[2144142,1,1],[2132218,1,1],[2121300,2,1],[2113008,0,1],[2110109,3,1],[2107492,0,1],[2106411,2,1],[2095356,1,0],[2114161,0,1],[2112106,3,1],[2110800,2,1],[2098469,0,1],[2097960,0,1],[2096697,0,1],[2095696,0,1],[2094594,2,1],[2082958,1,0],[2101226,0,1],[2100000,2,1],[2088187,1,1],[2076202,1,1],[2063477,0,1],[2062661,0,1],[2061711,3,1],[2060884,1,1],[2048033,2,1],[2035350,0,1],[2034131,3,1],[2033532,3,1],[2033028,1,0],[2051724,3,1],[2050972,3,1],[2050416,2,0],[2068794,0,1],[2068063,0,1],[2067331,1,1],[2054846,1,1],[2041724,0,1],[2041235,1,0],[2059856,2,1],[2046957,0,1],[2046365,2,1],[2032921,3,1],[2032409,1,1],[2018832,2,1],[2005538,2,1],[1992115,2,1],[1978541,0,1],[1977845,2,1],[1964367,0,1],[1963647,2,1],[1950038,3,1],[1949142,1,0],[1968444,3,1],[1967777,3,1],[1967165,3,1],[1966639,2,1],[1952666,2,1],[1938273,3,1],[1936173,2,1],[1923954,2,1],[1912209,1,1],[1898962,0,1],[1898094,2,1],[1885082,2,0],[1903621,1,1],[1890382,0,1],[1889613,0,1],[1888843,2,1],[1875553,2,1],[1862269,2,0],[1880533,2,1],[1867038,2,0],[1885803,2,1],[1872171,1,0],[1891026,1,1],[1877264,1,1],[1863549,1,0],[1882651,1,1],[1868896,3,1],[1868006,0,1],[1867198,0,1],[1866474,0,1],[1865558,2,1],[1851806,0,1],[1851359,1,0],[1869951,1,1],[1855777,1,1],[1841782,2,1],[1827311,2,1],[1812971,1,1],[1799051,2,1],[1785053,3,1],[1783391,2,1],[1770373,3,1],[1768948,0,1],[1767764,3,1],[1766454,1,1],[1753202,2,0],[1771726,3,1],[1770598,1,1],[1756993,3,1],[1755569,1,1],[1743279,0,1],[1742565,2,0],[1760262,3,1],[1759497,3,1],[1759185,2,0],[1774560,2,1],[1762538,0,1],[1761405,2,1],[1749464,2,1],[1735094,0,1],[1734255,3,1],[1732672,3,1],[1734205,2,0],[1749904,2,1],[1737062,0,1],[1736559,3,1],[1736096,0,1],[1736415,1,1],[1723235,1,0],[1741934,0,1],[1742328,1,1],[1726995,0,1],[1727249,2,0],[1747250,1,1],[1731910,1,1],[1714980,2,1],[1700552,1,1],[1685606,2,1],[1670391,3,1],[1669905,0,1],[1669484,0,1],[1669094,2,1],[1653804,2,0],[1673189,2,1],[1657745,1,1],[1642427,3,1],[1641888,0,1],[1641199,2,0],[1660672,2,1],[1645608,1,1],[1629932,0,1],[1629662,1,0],[1649011,2,1],[1633572,0,1],[1633112,2,1],[1617295,2,1],[1601250,3,1],[1599771,0,1],[1602939,1,0],[1620860,1,1],[1604133,3,1],[1606054,1,1],[1591140,1,0],[1610048,2,1],[1595307,2,0],[1612318,2,0],[1632780,1,1],[1617076,0,1],[1616455,1,1],[1600486,1,1],[1584797,2,1],[1569596,0,1],[1567544,2,1],[1552664,2,1],[1537981,2,1],[1523055,3,1],[1521760,0,1],[1520229,0,1],[1518791,1,1],[1504627,1,1],[1489615,0,1],[1489126,2,1],[1473297,0,1],[1473471,1,1],[1458321,1,0],[1477219,1,0],[1495655,0,1],[1494916,1,0],[1514189,1,1],[1498681,2,1],[1482994,2,1],[1466812,2,0],[1486959,2,1],[1470873,2,0],[1491254,1,0],[1511671,2,1],[1495456,0,1],[1494331,1,0],[1515137,1,0],[1536418,1,1],[1518477,1,1],[1501841,2,0],[1521242,3,1],[1522962,3,1],[1521447,1,1],[1505000,0,1],[1504746,2,0],[1525614,1,1],[1509282,2,0],[1531415,2,1],[1511130,0,1],[1513873,3,1],[1511634,0,1],[1510049,1,1],[1494155,2,0],[1515145,1,1],[1498703,0,1],[1497699,2,1],[1480758,2,0],[1501552,0,1],[1501216,1,0],[1522660,3,1],[1520827,0,1],[1519270,3,1],[1518115,1,0],[1538088,1,0],[1558294,3,1],[1555195,0,1],[1549316,1,1],[1541927,1,1],[1525353,2,0],[1545950,2,1],[1529442,3,1],[1528122,0,1],[1527426,2,0],[1547585,2,0],[1567463,1,0],[1588613,2,0],[1610357,2,0],[1632509,1,1],[1615519,2,1],[1598647,2,0],[1620118,1,1],[1602932,2,0],[1625257,1,0],[1647322,3,1],[1646439,3,1],[1645576,1,1],[1628373,2,1],[1611190,0,1],[1610353,1,1],[1593302,2,0],[1615196,1,1],[1597311,0,1],[1597018,0,1],[1596417,0,1],[1595707,0,1],[1593914,0,1],[1592195,0,1],[1589843,1,1],[1574210,1,1],[1557550,2,0],[1579301,0,1],[1577384,0,1],[1574687,1,0],[1597717,2,1],[1581357,2,0],[1603986,1,1],[1587133,1,0],[1609931,2,0],[1632836,1,1],[1615810,3,1],[1613930,0,1],[1612149,0,1],[1610398,3,1],[1608242,0,1],[1604978,3,1],[1600169,1,0],[1630674,2,1],[1611621,2,1],[1592329,0,1],[1586081,2,0],[1617088,3,1],[1618360,1,1],[1597851,1,1],[1575373,2,1],[1561625,2,1],[1544951,1,0],[1566854,0,1],[1565159,2,0],[1587041,0,1],[1583917,0,1],[1579137,0,1],[1593414,3,1],[1590445,1,0],[1616539,1,0],[1634197,1,0],[1659051,1,1],[1641068,1,1],[1622535,2,1],[1602925,1,1],[1582494,1,1],[1564735,2,0],[1589548,3,1],[1586886,2,0],[1612199,2,1],[1593241,1,1],[1574595,1,1],[1556153,2,1],[1537626,2,1],[1519101,1,0],[1542818,3,1],[1541350,2,1],[1522736,2,1],[1503827,0,1],[1502654,3,1],[1501527,0,1],[1500206,3,1],[1499125,2,1],[1480531,1,1],[1461607,3,1],[1460394,2,1],[1441651,1,1],[1423544,2,0],[1445631,3,1],[1444666,1,0],[1468371,0,1],[1466829,3,1],[1465635,3,1],[1464306,0,1],[1463401,1,0],[1487467,2,1],[1467643,0,1],[1466377,2,1],[1447184,1,1],[1427682,1,0],[1451798,2,1],[1432504,1,1],[1413142,3,1],[1411613,1,1],[1392294,3,1],[1390461,0,1],[1388908,2,1],[1369884,2,1],[1350565,3,1],[1349239,3,1],[1348223,2,0],[1370893,3,1],[1369310,3,1],[1369711,2,0],[1388824,1,1],[1369210,0,1],[1370632,2,0],[1391805,2,0],[1421027,3,1],[1420917,2,0],[1445888,2,1],[1425239,1,1],[1402641,2,0],[1429450,2,0],[1455001,1,1],[1433917,0,1],[1433539,0,1],[1433449,1,1],[1411795,1,0],[1437252,3,1],[1436351,0,1],[1436845,0,1],[1435353,3,1],[1433534,2,0],[1459363,1,0],[1484884,0,1],[1483235,2,0],[1509425,2,1],[1488852,1,0],[1515203,1,1],[1494239,1,1],[1473061,1,1],[1451642,1,1],[1430239,3,1],[1429778,1,0],[1455590,2,1],[1434329,2,1],[1413896,3,1],[1412486,1,1],[1391019,1,1],[1370393,1,0],[1393148,2,1],[1377683,3,1],[1369915,2,0],[1400812,2,0],[1427489,2,1],[1407282,1,0],[1429602,1,0],[1454041,2,1],[1431462,3,1],[1431475,0,1],[1431138,1,0],[1457758,0,1],[1456434,2,0],[1482051,2,1],[1461610,2,1],[1439834,2,0],[1465702,1,1],[1443291,2,1],[1421012,2,1],[1398553,1,1],[1377451,1,0],[1403809,1,1],[1382737,0,1],[1380763,1,0],[1406972,0,1],[1403654,1,0],[1433253,1,1],[1410519,1,0],[1439442,2,1],[1417008,3,1],[1414893,2,0],[1443609,1,1],[1420409,0,1],[1419588,1,0],[1447215,3,1],[1446452,3,1],[1445109,1,1],[1422529,1,1],[1399205,2,0],[1427349,2,0],[1455836,1,0],[1484109,2,1],[1461487,2,0],[1490620,1,1],[1467496,1,0],[1497128,2,1],[1473753,2,1],[1450768,2,0],[1483154,0,1],[1478178,1,1],[1454360,0,1],[1452575,1,1],[1428923,1,1],[1405166,1,1],[1381376,3,1],[1379795,3,1],[1377927,3,1],[1375576,1,1],[1351454,3,1],[1348892,3,1],[1346012,1,1],[1322831,1,1],[1300158,2,0],[1328781,2,1],[1305587,1,1],[1282684,3,1],[1280011,1,0],[1307744,3,1],[1305431,2,1],[1283208,2,1],[1259725,2,0],[1289119,2,0],[1317619,1,0],[1346263,0,1],[1343972,1,1],[1320762,3,1],[1318397,0,1],[1316500,1,1],[1294608,2,1],[1269135,3,1],[1269770,1,1],[1245922,1,1],[1223503,1,0],[1249401,2,1],[1226536,1,1],[1205541,1,1],[1187740,1,1],[1150222,1,1],[1126277,1,0],[1153400,2,0],[1181938,3,1],[1179158,1,1],[1155321,2,1],[1132435,2,0],[1159752,0,1],[1158286,1,0],[1185641,2,0],[1215025,1,1],[1190099,2,0],[1220439,2,1],[1195038,3,1],[1191945,0,1],[1192099,0,1],[1183394,1,1],[1158698,1,1],[1139418,2,0],[1164109,2,1],[1145129,0,1],[1146367,2,1],[1118448,3,1],[1117123,0,1],[1115957,1,1],[1090494,2,0],[1119878,0,1],[1118125,0,1],[1115733,2,1],[1089559,1,0],[1119490,0,1],[1117927,3,1],[1115836,0,1],[1115235,1,1],[1089566,2,1],[1064244,2,1],[1039103,3,1],[1036200,2,0],[1065576,0,1],[1063177,2,1],[1037527,2,0],[1066767,1,1],[1040672,0,1],[1038361,1,1],[1012566,1,1],[986605,3,1],[983983,1,1],[958243,1,0],[987378,1,1],[960928,1,1],[934073,1,0],[964652,0,1],[962201,0,1],[959728,2,0],[989725,3,1],[987138,0,1],[984892,2,1],[958051,2,1],[931184,2,0],[961442,2,1],[934862,2,0],[964735,2,0],[995400,1,0],[1025969,0,1],[1023454,0,1],[1021184,0,1],[1018802,1,1],[990262,2,0],[1021264,1,0],[1050868,0,1],[1050071,2,1],[1023583,0,1],[1021052,0,1],[1018763,3,1],[1015646,0,1],[1014641,3,1],[1011963,0,1],[1010016,1,0],[1042024,2,1],[1013430,1,1],[985517,1,1],[957618,2,1],[930637,1,1],[899901,0,1],[900159,2,1],[872784,2,1],[845755,1,0],[875562,2,0],[906352,2,1],[878396,2,1],[850197,2,1],[822313,1,1],[795061,1,1],[767710,2,0],[797441,2,1],[770055,3,1],[766905,3,1],[763871,2,1],[735560,2,1],[706472,0,1],[709324,1,0],[736505,1,1],[709901,2,0],[738721,3,1],[735371,2,0],[764528,2,0],[794823,1,1],[766780,2,1],[739249,1,1],[711841,1,1],[684379,2,1],[657746,1,1],[632707,1,1],[607304,1,1],[582080,2,0],[608157,1,1],[582667,2,0],[608934,2,1],[583293,1,1],[557954,2,1],[533335,2,1],[509336,2,0],[533722,2,1],[509314,2,1],[485196,1,0],[509409,2,1],[485328,0,1],[482456,2,0],[506415,3,1],[503691,1,0],[528236,2,0],[554249,1,1],[528163,2,1],[503603,2,1],[479331,2,1],[456114,0,1],[452459,1,1],[429303,1,0],[452276,1,0],[476179,1,0],[500650,3,1],[497061,1,1],[474865,1,1],[449731,2,0],[474725,2,1],[450086,2,0],[474202,2,1],[449645,1,1],[425539,1,1],[402288,2,1],[379796,3,1],[376018,2,1],[354078,0,1],[351119,1,0],[372497,1,0],[394496,2,1],[371404,1,1],[349304,0,1],[346408,3,1],[343505,3,1],[341002,2,1],[318979,1,1],[296101,2,0],[314378,1,1],[296792,2,0],[316538,2,1],[296755,2,1],[274535,2,0],[294205,1,1],[273008,1,1],[252067,1,0],[272783,1,0],[291752,1,1],[271251,2,1],[251518,1,1],[232669,2,1],[214546,1,0],[231318,2,1],[213020,2,1],[195590,2,1],[180653,1,1],[164397,1,0],[178395,2,0],[193349,2,1],[176988,2,1],[161418,1,1],[146638,2,1],[132775,2,1],[119868,1,1],[107072,2,0],[119247,1,0],[128955,2,1],[116240,1,1],[104048,2,1],[93593,2,0],[100882,2,1],[95688,1,0],[101845,2,0],[112056,1,0],[122608,2,1],[110475,1,0],[121735,2,0],[132853,2,1],[118306,1,0],[131919,1,1],[117412,2,0],[128940,1,0],[141230,1,1],[126669,2,1],[113140,2,0],[124972,2,0],[137068,1,1],[122513,1,1],[109627,0,1],[107494,2,0],[118916,1,0],[130505,2,1],[115971,2,0],[128482,1,1],[114353,1,0],[126271,1,1],[112141,2,1],[99300,2,1],[87226,2,1],[76176,2,0],[85058,2,1],[74485,1,1],[64693,1,1],[56933,2,1],[49856,1,0],[54366,1,1],[46473,1,1],[40575,1,1],[32641,1,1],[28793,2,0],[30945,2,1],[25137,1,0],[29449,1,0],[34895,2,0],[39643,2,0],[45112,2,0],[51009,1,1],[43733,1,1],[36182,2,0],[39966,1,0],[48103,2,0],[54400,2,1],[46444,2,1],[37112,2,1],[30786,2,0],[35167,1,1],[30283,1,1],[24179,2,0],[27835,2,1],[22779,2,0],[26784,2,0],[29745,2,1],[25894,2,0],[29111,2,1],[22881,2,0],[27818,1,1],[21455,2,0],[24826,2,1],[19972,1,0],[23770,1,0],[28042,2,0],[33598,1,0],[38733,1,0],[44534,1,0],[51808,1,1],[42129,1,1],[33959,2,0],[39083,1,1],[32331,2,0],[37989,2,1],[30527,1,1],[24739,1,1],[17740,1,1],[14747,1,0],[16813,2,0],[20047,2,1],[15458,2,1],[12617,1,1],[8093,1,1],[5319,2,1],[3559,1,1],[2651,2,1],[1184,2,0],[2183,1,1],[0,2,1],[0,2,0],[0,1,1],[0,1,1],[0,1,1],[0,2,1],[0,2,1],[0,2,1],[0,2,1],[0,1,1],[0,2,1],[0,2,1],[0,1,0],[0,2,1],[0,2,1],[0,1,1],[0,1,1],[0,2,1],[0,2,1],[0,2,1],[0,2,1],[0,2,0],[0,1,0],[0,1,1],[0,2,1],[0,1,0],[0,1,0],[0,2,1],[0,1,0],[0,1,1],[0,1,0],[0,2,1],[0,2,1],[0,1,1],[0,2,1],[0,1,0],[0,1,1],[0,2,1],[0,2,1],[0,2,0],[0,1,0],[0,2,1],[0,2,1],[0,2,1],[0,2,1],[0,2,1],[0,1,1],[0,1,0],[0,2,0],[0,1,1],[0,2,0],[0,1,0],[0,1,0],[0,2,1],[0,1,1],[0,2,0],[0,2,1],[0,2,1],[0,1,1],[0,2,1],[0,1,1],[0,1,1],[0,2,0],[0,2,1],[0,2,1]],"counts":[[46,7],[63,16],[46,16],[10,41],[42,10],[48,6],[42,17],[16,47],[14,3],[12,3],[2,17],[15,6]],"records":[["2015",245,196,0.03907767139,0.496699908826],["2016",300,237,0.060574605913,0.5],["pooled",545,433,0.008406945359,0.485853150726]],"groups":["flat","split","symmetric_spin","local_edge","2015_minus","2016_minus","2016_plus"],"tests":[{"n":"4105","k":"3777","case":"relaxed","drift":"0.000000000000","tie_lower":"0.769864359477","tie_upper":"0.769864359478","size_upper":"0.050000000000","power_bound":"0.949934114328"},{"n":"4106","k":"3778","case":"sufficient","drift":"0.000000000000","tie_lower":"0.855000000000","tie_upper":"0.855000000000","size_upper":"0.049995023801","power_bound":"0.950001192592"},{"n":"5000","k":"4598","case":"sufficient","drift":"0.000000000000","tie_lower":"1.000000000000","tie_upper":"1.000000000000","size_upper":"0.046408605629","power_bound":"0.974640129701"},{"n":"5000","k":"4600","case":"sufficient","drift":"0.000500000000","tie_lower":"1.000000000000","tie_upper":"1.000000000000","size_upper":"0.048509248970","power_bound":"0.956454841207"}],"repeats":[{"r":"1","s":"0","n":"2494","prev_plus":"385","prev_minus":"0","prev_power_upper":"0.949911554311","plus":"385","minus":"0","tie_num_1e8":"73875202","size_upper":"0.049999999979","power_lower":"0.950007321944"},{"r":"1","s":"1/2","n":"734","prev_plus":"139","prev_minus":"0","prev_power_upper":"0.949851114284","plus":"139","minus":"0","tie_num_1e8":"35871817","size_upper":"0.049999999980","power_lower":"0.950106423745"},{"r":"1","s":"1","n":"132","prev_plus":"29","prev_minus":"0","prev_power_upper":"0.949001966200","plus":"29","minus":"0","tie_num_1e8":"24969091","size_upper":"0.049999999761","power_lower":"0.950675760311"},{"r":"2","s":"0","n":"1192","prev_plus":"277","prev_minus":"110","prev_power_upper":"0.949897948417","plus":"278","minus":"111","tie_num_1e8":"46048787","size_upper":"0.049999999999","power_lower":"0.950040710691"},{"r":"2","s":"1/2","n":"292","prev_plus":"83","prev_minus":"19","prev_power_upper":"0.949971702927","plus":"86","minus":"21","tie_num_1e8":"53503222","size_upper":"0.049999999995","power_lower":"0.950563604878"},{"r":"2","s":"1","n":"27","prev_plus":"7","prev_minus":"0","prev_power_upper":"0.943414152905","plus":"7","minus":"0","tie_num_1e8":"35451729","size_upper":"0.049999999865","power_lower":"0.957409400787"},{"r":"8/3","s":"0","n":"884","prev_plus":"248","prev_minus":"132","prev_power_upper":"0.949830027995","plus":"260","minus":"146","tie_num_1e8":"62954264","size_upper":"0.050000000000","power_lower":"0.950022669987"},{"r":"8/3","s":"1/2","n":"208","prev_plus":"70","prev_minus":"21","prev_power_upper":"0.949684662274","plus":"73","minus":"23","tie_num_1e8":"27583114","size_upper":"0.049999999989","power_lower":"0.950513284596"},{"r":"8/3","s":"1","n":"17","prev_plus":"5","prev_minus":"0","prev_power_upper":"0.930962838706","plus":"5","minus":"0","tie_num_1e8":"21308205","size_upper":"0.049999999906","power_lower":"0.958670471648"},{"r":"3","s":"0","n":"783","prev_plus":"251","prev_minus":"154","prev_power_upper":"0.949838443192","plus":"236","minus":"136","tie_num_1e8":"16454398","size_upper":"0.050000000000","power_lower":"0.950055497203"},{"r":"3","s":"1/2","n":"182","prev_plus":"68","prev_minus":"23","prev_power_upper":"0.949739767730","plus":"71","minus":"25","tie_num_1e8":"55368134","size_upper":"0.049999999994","power_lower":"0.950690427146"},{"r":"3","s":"1","n":"15","prev_plus":"5","prev_minus":"0","prev_power_upper":"0.947637025697","plus":"5","minus":"0","tie_num_1e8":"93346585","size_upper":"0.049999999946","power_lower":"0.980529190582"},{"r":"4","s":"0","n":"583","prev_plus":"221","prev_minus":"155","prev_power_upper":"0.949816464928","plus":"222","minus":"156","tie_num_1e8":"61640092","size_upper":"0.049999999998","power_lower":"0.950107046224"},{"r":"4","s":"1/2","n":"132","prev_plus":"60","prev_minus":"24","prev_power_upper":"0.949366645483","plus":"63","minus":"26","tie_num_1e8":"42401402","size_upper":"0.049999999987","power_lower":"0.950671637753"},{"r":"4","s":"1","n":"10","prev_plus":"4","prev_minus":"0","prev_power_upper":"0.927173462307","plus":"4","minus":"0","tie_num_1e8":"89346649","size_upper":"0.049999999982","power_lower":"0.988921133815"},{"r":"13/3","s":"0","n":"537","prev_plus":"224","prev_minus":"167","prev_power_upper":"0.949729269052","plus":"236","minus":"181","tie_num_1e8":"72327357","size_upper":"0.050000000000","power_lower":"0.950046040829"},{"r":"13/3","s":"1/2","n":"121","prev_plus":"58","prev_minus":"24","prev_power_upper":"0.949408444098","plus":"61","minus":"26","tie_num_1e8":"77367086","size_upper":"0.049999999999","power_lower":"0.950816965238"},{"r":"13/3","s":"1","n":"9","prev_plus":"4","prev_minus":"0","prev_power_upper":"0.917852226070","plus":"3","minus":"0","tie_num_1e8":"29098700","size_upper":"0.049999999968","power_lower":"0.994221361807"},{"r":"5","s":"0","n":"464","prev_plus":"222","prev_minus":"178","prev_power_upper":"0.949661271544","plus":"218","minus":"173","tie_num_1e8":"29642283","size_upper":"0.050000000000","power_lower":"0.950026452156"},{"r":"5","s":"1/2","n":"104","prev_plus":"59","prev_minus":"27","prev_power_upper":"0.949881313660","plus":"62","minus":"29","tie_num_1e8":"80635122","size_upper":"0.049999999995","power_lower":"0.951554744322"},{"r":"5","s":"1","n":"7","prev_plus":"4","prev_minus":"0","prev_power_upper":"0.812967386039","plus":"4","minus":"0","tie_num_1e8":"56571428","size_upper":"0.049999999943","power_lower":"0.965929890413"},{"r":"6","s":"0","n":"386","prev_plus":"209","prev_minus":"176","prev_power_upper":"0.949804188703","plus":"209","minus":"177","tie_num_1e8":"67499537","size_upper":"0.049999999985","power_lower":"0.950044411618"},{"r":"6","s":"1/2","n":"86","prev_plus":"57","prev_minus":"28","prev_power_upper":"0.949143051988","plus":"58","minus":"28","tie_num_1e8":"85208022","size_upper":"0.049999999830","power_lower":"0.952255107440"},{"r":"6","s":"1","n":"6","prev_plus":"5","prev_minus":"0","prev_power_upper":"0.740262985661","plus":"6","minus":"0","tie_num_1e8":"100000000","size_upper":"0.039400412059","power_lower":"1.000000000000"}],"meter":[{"r":"1","null_plus":"1/6","null_out":"5/6","null_minus":"0","orth_plus":"1/7","orth_out":"6/7","orth_minus":"0","gap":"1/42","noise":"1/84","pure_zero_error_n":"impossible"},{"r":"2","null_plus":"1/4","null_out":"2/3","null_minus":"1/12","orth_plus":"3/14","orth_out":"24/35","orth_minus":"1/10","gap":"1/28","noise":"1/56","pure_zero_error_n":"29"},{"r":"8/3","null_plus":"11/36","null_out":"5/9","null_minus":"5/36","orth_plus":"11/42","orth_out":"4/7","orth_minus":"1/6","gap":"11/252","noise":"11/504","pure_zero_error_n":"17"},{"r":"3","null_plus":"1/3","null_out":"1/2","null_minus":"1/6","orth_plus":"2/7","orth_out":"18/35","orth_minus":"1/5","gap":"1/21","noise":"1/42","pure_zero_error_n":"14"},{"r":"4","null_plus":"5/12","null_out":"1/3","null_minus":"1/4","orth_plus":"5/14","orth_out":"12/35","orth_minus":"3/10","gap":"5/84","noise":"5/168","pure_zero_error_n":"9"},{"r":"13/3","null_plus":"4/9","null_out":"5/18","null_minus":"5/18","orth_plus":"8/21","orth_out":"2/7","orth_minus":"1/3","gap":"4/63","noise":"2/63","pure_zero_error_n":"8"},{"r":"5","null_plus":"1/2","null_out":"1/6","null_minus":"1/3","orth_plus":"3/7","orth_out":"6/35","orth_minus":"2/5","gap":"1/14","noise":"1/28","pure_zero_error_n":"6"},{"r":"6","null_plus":"7/12","null_out":"0","null_minus":"5/12","orth_plus":"1/2","orth_out":"0","orth_minus":"1/2","gap":"1/12","noise":"1/24","pure_zero_error_n":"5"}]}; // embedded
+const $ = s=>document.getElementById(s);
+const set=(id,html)=>$(id).innerHTML=html;
+const num=id=>+$(id).value;
+const sign=(x,n=3)=>(x>0?'+':'')+x.toFixed(n);
+const pct=(x,n=2)=>(x*100).toFixed(n)+'%';
+const boundPct=(v,up=true)=>((up?Math.ceil:Math.floor)(+v*1e8)/1e6).toFixed(6)+'%';
+const fmt=(x,n=4)=>x.toFixed(n);
+const T='#046a60',R='#a73a20',B='#225e91',D='#102e40',G='#d5e0e5';
+const rt=Math.SQRT2;
+let en=location.hash.includes('en');
+const t=(a,b)=>en?b:a;
+const titles=()=>[t('抽签与重复','Repeated draws'),t('三项误差','Three errors'),t('盒子的维数','Memory size'),t('两张表','Two tables'),t('积累证据','Evidence'),t('逐轮回放','Replay'),t('同一个实验','Same experiment')];
+const slugs=['source','box','memory','world','bet','trace','repeat'];
+let page=Math.max(0,slugs.indexOf(location.hash.slice(1).split('-')[0]));
+let S={};
+function head(title,lead,section){
+  set("intro",`<div class="hero"><div><div class="kicker">${section}</div><h2>${title}</h2><p>${lead}</p></div><button onclick="reset()">${t('重置','Reset')}</button></div>`)
+}
+const buttons=(labels,f,chosen=-1)=>`<div class="actions">${labels.map((s,i)=>`<button ${chosen===i?'class="on"':''} onclick="${f}(${i})">${s}</button>`).join('')}</div>`;
+const ctrl=(id,title,lo,hi,step,value,fn,cl='')=>`<label class="${cl}"><span class="lr"><span>${title}</span><output id="${id}Out" for="${id}"></output></span><input type="range" id="${id}" min="${lo}" max="${hi}" value="${value}" step="${step}" aria-label="${title}" oninput="${fn}()"></label>`;
+function val(k,s){$(k+'Out').textContent=s;$(k).setAttribute('aria-valuetext',s)}
+const metric=(k,v,c='')=>`<div class="metric ${c}"><small>${k}</small><b>${v}</b></div>`;
+const facts=(text,ok=true)=>`<div class="${ok?'fact':'warn'}">${text}</div>`;
+const grid=(a,b,mode='')=>`<div class="grid ${mode}"><div class="card">${a}</div><div class="card">${b}</div></div>`;
+const table=(hs,rs,f=-1)=>`<table><thead><tr>${hs.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rs.map((row,i)=>`<tr class="${i===f?'focal':''}">${row.map(a=>'<td>'+a+'</td>').join('')}</tr>`).join('')}</tbody></table>`;
+const legend=ls=>`<div class="key">${ls.map(([l,c])=>`<span style="--c:${c}">${l}</span>`).join('')}</div>`;
+const line=(x,y,u,v,c=G,w=1,dash='')=>`<path d="M${x} ${y} L${u} ${v}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash||'none'}"/>`;
+const dot=(x,y,c=T,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="white" stroke-width="1.8"/>`;
+const text=(x,y,v,a='middle',c=D)=>`<text x="${x}" y="${y}" text-anchor="${a}" dominant-baseline="middle" style="fill:${c}">${v}</text>`;
+const poly=(points,c,w=2.6,fill='none')=>`<polyline fill="${fill}" stroke="${c}" stroke-linejoin="round" stroke-width="${w}" points="${points.map(([x,y])=>x+','+y).join(' ')}"/>`;
+const svg=(h,body,label,w=520)=>`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+function axes(x,y,xs,ys,xf=String,yf=String){
+ return ys.map(j=>line(55,y(j),501,y(j))+text(47,y(j),yf(j),'end')).join('')+xs.map(i=>text(x(i),239,xf(i))).join('');
+}
+function topBar(){
+  document.documentElement.lang=en?'en':'zh-CN';
+  document.title=t("不确定性的下界 · 物理随笔","Limits to knowledge · Physics notes");
+  $('language').textContent=t('English','中文');
+  $('brand').textContent=t('物理随笔　 /　 离线实验','PHYSICS NOTES    /    OFFLINE LAB');
+  $('main-title').textContent=t('不确定性的下界','Limits to knowledge');
+  $('tabs').setAttribute('aria-label',t('实验选择','Experiments'));
+  set('tabs',titles().map((s,i)=>`<button aria-pressed="${i===page}" onclick="route(${i})">${s}</button>`).join(''));
+  $('footer').textContent=t('本页完全离线。除明确标出的代尔夫特论文汇总计数外，均为数学模型或模拟记录。各页实验的输入条件不同。未经同行评议。','Works offline. All examples are mathematical models or synthetic runs except the labelled counts from the Delft papers. The experiments use different assumptions. Not peer reviewed.');
+}
+function render(){
+  topBar();[sourceView,boxView,memView,worldView,betView,replayView,repeatView][page]();
+}
+function reset(){S={};render()}
+function route(i){
+ page=i;reset();window.scrollTo({top:0});
+ if(location.hash.slice(1).split('-')[0]!==slugs[i])location.hash=slugs[i]+(en?'-en':'');
+}
+window.addEventListener('hashchange',()=>{
+ const idx=Math.max(0,slugs.indexOf(location.hash.slice(1).split('-')[0]));
+ if(idx!==page){page=idx; reset();window.scrollTo({top:0})}
+});
+$('language').onclick=()=>{en=!en;render()};
+
+const pairsCache=[];
+function paired(n){
+ if(pairsCache[n])return pairsCache[n];
+ if(n===1)return {risk:.5,lambda:0};
+ const hits=[2**(-n)];
+ for(let j=1;j<=n;j++)hits[j]=hits[j-1]*(n-j+1)/j;
+ let lo=0,hi=Math.sqrt(n)+1;
+ for(let i=0;i<46;i++){
+  const a=(lo+hi)/2;
+  const k=hits.reduce((s,p,k)=>s+p*(a*a-k)/(a+k)**2,0);
+  if(k>0)hi=a;else lo=a;
+ }
+ const risk=hits.reduce((s,p,k)=>s+p*k/(hi+k)**2,0);
+ return pairsCache[n]={risk,lambda:hi};
+}
+function locked(n){return 1/(4*(1-2**(1-2*n)))}
+function sourceView(){
+ if(!S.n)Object.assign(S,{n:3,theta:.5,draw:[],p:.988345723247,q:.865752744988});
+ head(t('怎样才算又有了一次经验？','When is the next draw worth more?'),t('竖轴出现的概率为 (1 + θ) / 2。每张签还独立选一个方向符号。我们想从自旋记录估出 θ。','The vertical axis has probability (1 + θ) / 2. Each ticket also picks an independent fair sign. Estimate θ from the spins.'),t('Ⅰ　给我无穷多次经验','I    LEARNING THE SOURCE'));
+ set('app',grid(
+ `<h3>${t('共用一次抽签，还是每次重来？','Share a ticket or start over?')}</h3>
+ ${ctrl('pairs',t('发射总数 N','Total spins N'),1,80,1,S.n,'sourceUpdate')}
+ ${ctrl('theta',t('真实旋钮 θ','True dial θ'),-1,1,.01,S.theta,'sourceUpdate')}
+ <div id="pairInfo"></div>
+ <div class="actions"><button class="on" onclick="samplePairs()">${t('模拟一次成对测量','Simulate a paired run')}</button></div>
+ <div id="spins" aria-live="polite"></div>`,
+ `<h3>${t('同一预算，三种最坏均方误差','Worst mean squared error, same budget')}</h3>
+ <div id="spinMetric" class="metrics"></div><div id="spinChart"></div>
+ ${legend([[t('每颗重抽','Always redraw'),R],[t('全程一签','One ticket'),B],[t('两颗一签','Pairs'),T]])}
+ <div class="hint">${t('这里把测量和估计都优化过。移动 θ 可以改变实际抽样，却不会改变对所有 θ 取最坏的那三条线。','Measurement and estimation are optimised. Moving θ changes sampling. The curves are already worst cases over all θ.')}</div>`)
+ +grid(`<h3>${t('六颗自旋，测到一半再决定','Six spins with mid-group decisions')}</h3>
+ <p class="help">${t('试探首对的空白方向。触发就重新抽签，再对第二对试探两种命中。只要没触发，就保留滤过的态继续测。','Probe the blank direction of the first pair. A trigger leads to a fresh pair, tested for hits. Keep filtered states on non-triggers.')}</p>
+ ${ctrl('first',t('第一道试探触发率 1 − p','First trigger 1 − p'),0,.04,'any',1-S.p,'tapUpdate')}
+ ${ctrl('second',t('第二道试探触发率 1 − q','Second trigger 1 − q'),0,.5,'any',1-S.q,'tapUpdate')}
+ ${buttons([t('不试探','Fixed 3 + 3'),t('最优点','Optimum'),t('试探过多','Overdo it')],'setTaps')}
+ <div id="tapStats"></div>`,`<h3>${t('比固定三加三好多少？','Change from a fixed 3 + 3')}</h3>
+ <div id="tapChart"></div><p class="fine">${t('横轴为第一次触发概率，纵轴为相对 7/32 的误差差值乘一百万。每个点都重新选择 v，使风险在 θ 上恒定。','First trigger rate versus MSE minus 7/32 in millionths. Each point recalibrates v to flatten the risk across θ.')}</p><div id="routes"></div>`));
+ sourceUpdate(false);tapUpdate();
+}
+function sourceUpdate(clear=true){
+ S.n=num('pairs');S.theta=num('theta');
+ if(clear)S.draw=[];
+ val('pairs',String(S.n*2));val('theta',sign(S.theta,2));
+ const n=S.n,F=paired(n);
+ set("pairInfo",`<p class="fine">${t('竖轴','Vertical')} ${pct((1+S.theta)/2)}　·　${t('每对空白率','Blank per pair')} 50%</p>`);
+ set('spinMetric',metric(t('每颗重抽','Always redraw'),'1.00000','red')+metric(t('全程一签','One ticket'),fmt(locked(n),5),'blue')+metric(t('两颗一签','Pairs'),fmt(F.risk,5),'green'));
+ let x=j=>56+442*Math.log(j)/Math.log(80), y=p=>19-195*Math.log(p)/Math.log(45);
+ let s=axes(x,y,[1,3,10,30,80],[1,.25,.1,.05,.025],j=>j*2,v=>v===.025?'0.025':String(v));
+ s+=line(x(n),11,x(n),218,D,1.3,"4 5");
+ for(const [f,c] of [[()=>1,R],[locked,B],[j=>paired(j).risk,T]]){
+  s+=poly(seq(80,i=>[x(i+1),y(f(i+1))]),c)+dot(x(n),y(f(n)),c);
+ }
+ set('spinChart',svg(255,s,t('三种误差随总发射数变化，双对数轴','Risk against total emissions on log axes'))+`<p class="fine">${t('横轴为发射总数。横纵轴均为对数。','Horizontal axis gives emissions. Both axes are logarithmic.')}</p>`);
+ if(!S.draw.length)samplePairs();else showSigns();
+}
+function samplePairs(){
+ S.draw=seq(S.n,()=>Math.random()<.5?0:(Math.random()<(1+S.theta)/2?1:-1));showSigns();
+}
+function showSigns(){
+ const sum=S.draw.reduce((a,b)=>a+b,0),k=S.draw.filter(Boolean).length,lam=paired(S.n).lambda,est=k?sum/(k+lam):0;
+ const signs=S.draw.map(i=>`<span class="${i?'':'blank'}${i>0?'z':i<0?'x':''}">${i>0?'+':i<0?'−':'·'}</span>`).join('');
+ set('spins',`<div class="tray">${signs}</div>
+ <p class="fine">${t('+ 竖轴　− 横轴　· 空白','+ vertical　− horizontal　· blank')}</p>
+ <div class="hint">${t('有效','Revealed')} ${k} / ${S.n}　·　λ = ${fmt(lam)}<br>
+ <b>${t('这次的估计值','Estimate this run')} ${sign(est)}</b>　${t('平方误差','Squared error')} ${fmt((est-S.theta)**2)}</div>`)
+}
+function calibrate(p,q){
+ const s=1-(1-1/(2*p))**2,A=p*(s+.75)+(1-p)*(q-1/(8*q)+(1-q)*1.5),B=p*s*.75+.5*(1-p)*(1-q);
+ let lo=0,hi=1;
+ for(let i=0;i<48;i++){
+   const v=(lo+hi)/2;
+   if(1-2*v*A+2*B*v*v*(3+2*v)/(1+v)**2>0)lo=v;else hi=v;
+ }
+ return {v:hi,risk:hi-A*hi**2+2*B*hi**3/(1+hi)};
+}
+function setTaps(i){
+ $('first').value=[0,1-.988345723247,.04][i];$('second').value=1-.865752744988;tapUpdate();
+}
+function tapUpdate(){
+ let p=S.p=1-num('first'),q=S.q=1-num('second');
+ val('first',pct(1-p,4));val('second',pct(1-q,3));
+ let f=calibrate(p,q),drift=(f.risk-7/32)*1e6;
+ set('tapStats',`<div class="metrics">${metric(t('最坏均方误差','Worst MSE'),fmt(f.risk,10))}${metric(t('差值 × 10⁶','Change × 10⁶'),Math.abs(drift)<1e-7?'0':sign(drift,4),drift>1e-7?'red':'green')}</div><p class="fine">v = ${fmt(f.v,9)}</p>`);
+ let points=seq(121,i=>(calibrate(1-.04*i/120,q).risk-7/32)*1e6);
+ const bottom=Math.min(...points,-5)*1.13,top=Math.max(...points,5)*1.09;
+ const x=i=>56+442*i/.04,y=i=>18+197*(top-i)/(top-bottom);
+ const levels=[bottom,0,top];
+ let s=axes(x,y,[0,.01,.02,.03,.04],levels,i=>pct(i,0),i=>fmt(i,1));
+ s+=line(56,y(0),498,y(0),D,1.1,'5 6')+poly(points.map((v,i)=>[x(.04*i/120),y(v)]),T)+dot(x(1-p),y(drift),R,6);
+ set('tapChart',svg(254,s,t('第一道试探强度与风险差','Trigger strength and change in risk')));
+ set('routes',table([t('路径','Path'),t('概率','Probability')],[['3 + 3',pct(p,3)],['2 + 4',pct((1-p)*q,3)],['2 + 2 + 2',pct((1-p)*(1-q),3)]]))
+}
+
+const boxCases=[[.05,.1,.25],[.1,.15,.25],[.10,.10,.40],[.25,.25,.5],[(2-rt)/8,(2-rt)/8,.25]];
+function boxView(){
+ if(S.a===undefined)[S.a,S.b,S.c]=boxCases[0];
+ head(t('什么样的盒子能有这三种误差？','Can one memory have these error floors?'),t('输入两个独立的公平符号。封存后才选问题。假设已知三项真正的最低错误率。把最大的一项记作 c。','Store two independent fair signs. Choose the question after encoding. Assume true minimum errors, with c the largest.'),t('Ⅱ　盒子里的必要条件','II    INSIDE THE BOX'));
+ set('app',buttons([t('5 / 10 / 25','5 / 10 / 25'),t('经典边界','Classical edge'),t('不相容','Incompatible'),t('乘积隐藏','Hidden parity'),t('对称六维','Symmetric six')],'boxCase')+
+ grid(`<h3>${t('每一轮只准问一题','One question per round')}</h3>
+ ${ctrl('c',t('猜乘积 UV · c','Product UV · c'),0,.5,'any',S.c,'changeC')}
+ ${ctrl('a',t('猜 U · a','Guess U · a'),0,S.c,'any',S.a,'boxUpdate')}
+ ${ctrl('b',t('猜 V · b','Guess V · b'),0,S.c,'any',S.b,'boxUpdate')}
+ <div id="trip"></div><p class="fine">${t('移动 c 会按比例缩放 a 与 b。界面用浮点数显示，精确等号请看正文。单次测量方案的错误率不能直接当成最优误差。','Moving c rescales a and b. The display uses floating point. See the proof for exact equalities. Observed errors alone need not be optimal.')}</p>`,
+ `<h3>${t('把盒子画在平面上','A map of possible boxes')}</h3>
+ <div id="boxChart"></div>
+ ${legend([[t('经典也可行','Classical possible'),T],[t('仅量子可行','Quantum only'),B],[t('均不相容','Neither'),R]])}
+ <div id="creation"></div>`)+
+ grid(`<h3>${t('如果我要求一次猜出两个？','What if I need both signs?')}</h3><div id="pairLimits"></div>`,
+ `<h3>${t('能推断至少几个维度？','What dimension is necessary?')}</h3><div id="dimTest"></div>
+ <div class="actions"><button onclick="route(2)">${t('换成只看答题次数的实验 →','Try the count test →')}</button></div>`,'equal'));
+ boxUpdate();
+}
+function changeC(){
+ const f=S.c?num("c")/S.c:0;
+ for(const key of ['a','b']){$(key).max=num('c');$(key).value=S[key]*f}
+ boxUpdate();
+}
+function boxCase(i){[S.a,S.b,S.c]=boxCases[i];boxView()}
+function boxUpdate(){
+ const a=S.a=num('a'),b=S.b=num('b'),c=S.c=num('c');
+ for(const k of ['a','b','c'])val(k,pct(S[k],3));
+ const F=a+b+Math.sqrt(2*a*b),p=1-2*c,x=1-2*a,y=1-2*b,delta=rt+(2-rt)*p-x-y;
+ const C=c<=a+b+1e-12,Q=c<=F+1e-12,edge=Math.abs(c-F)<1e-11;
+ const msg=!Q?t('没有共同量子实现','No common quantum realisation'):C?t('共同经典记录已经够用','A classical record suffices'):t('量子可行，经典记录不够','Quantum feasible, classical excluded');
+ set('trip',`<div class="metrics">${metric(t('经典 c 上限','Classical cap'),pct(Math.min(.5,a+b),3),C?'green':'red')}${metric(t('量子 c 上限','Quantum cap'),pct(Math.min(.5,F),3),Q?'green':'red')}</div>`+facts(msg,Q));
+ const n=c||1,X=i=>64+370*i,Y=i=>275-251*i;
+ let g=`<rect x="64" y="24" width="370" height="251" fill="#ffede3"/>`;
+ let points=seq(141,i=>[X(i/140),Y(1-Math.sqrt(Math.max(0,1-(1-i/140)**2)))]);
+ g+=poly([...points,[X(1),Y(1)],[X(0),Y(1)]],"none",0,"#deecfa");
+ g+=poly([[X(0),Y(1)],[X(1),Y(1)],[X(1),Y(0)]],"none",0,"#def4ea");
+ g+=line(X(0),Y(1),X(1),Y(0),T,2.3)+poly(points,B,2.5);
+ for(let i of [0,.5,1]){
+   g+=text(53,Y(i),fmt(i*c,3),'end')+text(X(i),Y(0)+18,fmt(i*c,3));
+ }
+ g+=text(64,8,'b','start')+text(455,275,'a')+dot(X(a/n),Y(b/n),Q?D:R,8);
+ set('boxChart',c?svg(310,g,t('横轴错误率 a，纵轴错误率 b，点为当前输入','Horizontal error a, vertical error b and the current point')):facts(t('三个错误率都是零。直接保存四个正交标签。','All errors vanish. Store four orthogonal tags.')));
+ set('creation',Q&&c?`<div class="hint">${t('一个可行做法。用','One construction. Send full tags with probability')} <b>${pct(p)}</b> ${t('的概率给出全标签。其余发一个量子比特，两个轴系数为','and otherwise a qubit with coefficients')} (${fmt(1-a/c)}, ${fmt(1-b/c)})${t('。','.')}</div>`:!Q?facts(t('所有候选都被排除。不能把它解释为发现了无限维度。','No candidate fits. This does not imply infinite dimension.'),false):'');
+ const h=c===.5,lo=h?(1+Math.hypot(x,y))/4:Math.max(.25,1-F,(1+Math.max(x,y))/4),hi=h?Math.min(.5,(1+x+y)/4):1-c;
+ let explain= h?t('乘积完全隐藏。这是可达的完整区间。','Parity is hidden. This is the complete attainable interval.'):edge?t('上下界相遇，第四题的最优成功率已被确定。','The bounds meet. The fourth score is fixed.'):t('这是必要范围。这里没有断言两个端点都能达到。','These are necessary bounds. Sharpness of both endpoints is not asserted.');
+ set('pairLimits',Q?`<div class="metrics">${metric(t('最优联合成功率下界','Joint success at least'),pct(lo,3))}${metric(t('最优联合成功率上界','Joint success at most'),pct(hi,3))}</div><p>${explain}</p>`:`<p class="help">${t('先找到共同实现，再谈能答对几次。','The triple must first be feasible.')}</p>`);
+ let sure=Q&&((edge&&a*b>0&&c<.5)||(p>=.49-1e-12&&p<=.51+1e-12&&delta<=.01+1e-12));
+ let cmsg=sure?t('至少六维，而且六维够用。','Six dimensions are necessary and sufficient.'):!Q?t('三项不相容。','Incompatible triple.'):c===0?t('四标签必须完全可辨，最少四维。','Four labels must be distinguishable. Four dimensions are required.'):h?t('全猜不出时一维就够。只要还有信息，至少二维，量子比特足够。','One dimension suffices with no information. Otherwise two are necessary and sufficient.'):t('这项充分判据暂不能确认六维必要。','The sufficient test does not certify six dimensions here.');
+ set('dimTest',facts(cmsg,Q)+`<p class="hint">p = 1 − 2c = ${fmt(p,5)}　Δ = ${fmt(delta,6)}<br>${t('近对称判据要求 0.49 ≤ p ≤ 0.51 且 Δ ≤ 0.01。精确弧边界另有证明。','The stability test needs 0.49 ≤ p ≤ 0.51 and Δ ≤ 0.01. The exact arc has a separate proof.')}</p>`);
+}
+
+function memView(){
+ if(S.p===undefined)Object.assign(S,{p:.5,case:0,k:3778});
+ head(t('多一个维度，能多答对几题？','What can one more dimension buy?'),t('换成可信输入源。它有时给盒子一张能读全的标记，有时给一个量子比特。读者只接收压缩后的系统，随后随机问 U 或 V。禁止预共享纠缠和额外传话。','Use a trusted source. Send a readable tag or a qubit to the encoder. The reader receives only the compressed system and is then asked U or V fairly. No shared entanglement or side channel.'),t('Ⅱ　测量存储所需的维数','II    MEMORY DIMENSION'));
+ set('app',grid(`<h3>${t('混合两种制备','Mix the preparations')}</h3>
+ ${ctrl('weight',t('标记概率 p','Tag probability p'),0,1,.001,S.p,'memUpdate')}
+ <div class="actions"><button onclick="$('weight').value=.5;memUpdate()">p = 1/2</button></div>
+ <div id="dGap"></div>
+ <div class="hint">${t('量子比特上，UV 决定两条正交轴中的哪一条，U 决定朝向。只给标记时四个方向够用。','On the qubit, UV picks one of two perpendicular axes and U its orientation. For tags alone, four dimensions suffice.')}</div>`,
+ `<h3>${t('各维度能达到的最高成功率','Sharp success limits by dimension')}</h3>
+ <div class="bars" id="dBars"></div><p class="fine">${t('横条从 50% 起。此图中的 p 是制备器的混合比例。','Bars start at 50%. Here p is the mixing probability at the source.')}</p>`)
+ +grid(`<h3>${t('固定 p = 1/2 的计数检验','Count test fixed at p = 1/2')}</h3>
+ <p class="help">${t('这部分的输入固定，不随上方滑块变化。只比较至多五维和文中指定的理想六维方案。','The slider above does not affect this test. Compare at most five dimensions against the specified ideal six-dimensional scheme.')}</p>
+ ${buttons(['4106', '5000',t('5000 · 留余量','5000 · drift')],'memCase',S.case)}
+ <div id="countRule"></div>`,
+ `<h3>${t('怎样读这个结论？','What does this test establish?')}</h3><div id="countResult"></div>
+ <details><summary>${t('为什么 4105 次不够？','Why not 4,105 trials?')}</summary>
+ <p>${t('把最强五维策略随机换题、换符号，能让每种公开题目的正确率一样。对这台五维装置和理想六维装置，最优检验只需总分。4105 轮把误报额度 5% 用尽，检出率仍小于 94.9935%。','Random relabelling makes an optimal five-dimensional device equally accurate in each public case. Against the ideal alternative, the total score suffices. Even using all 5% of the false-alarm allowance gives power below 94.9935% in 4,105 trials.')}</p></details>`,'equal'));
+ memUpdate();countRule();
+}
+function memUpdate(){
+ const p=S.p=num('weight');val('weight',pct(p,1));
+ const scores=[0,rt,p/2+Math.hypot(1,1-p/2),p+Math.hypot(1,1-p),1.5*p+Math.hypot(1-p/2,1-p),2*p+rt*(1-p)].map(x=>.5+x/4);
+ set('dBars',scores.map((v,i)=>`<div class="bar ${i===4?'special':i===5?'best':''}"><span>d = ${i+1}</span><div><i style="width:${200*(v-.5)}%"></i></div><b>${pct(v,3)}</b></div>`).join(''));
+ set('dGap',`<div class="metrics">${metric(t('五维上限','5D cap'),pct(scores[4],4),'red')}${metric(t('六维上限','6D cap'),pct(scores[5],4),'green')}</div><b>${t('相差','Gap')} ${fmt(100*(scores[5]-scores[4]),4)} ${t('个百分点','percentage points')}</b>`)
+}
+function memCase(i){S.case=i;S.k=+DATA.tests[i+1].k;memView()}
+function countRule(){
+ const r=DATA.tests[S.case+1];
+ set('countRule',ctrl('hits',t('答对次数','Correct replies'),0,r.n,1,S.k,'countUpdate')+
+ `<div class="actions"><button onclick="shiftHits(-1)">−1</button><button onclick="shiftHits(0)">${t('临界值','Boundary')} ${r.k}</button><button onclick="shiftHits(1)">+1</button></div>`);
+ countUpdate();
+}
+function shiftHits(i){$('hits').value=i?num('hits')+i:DATA.tests[S.case+1].k;countUpdate()}
+function countUpdate(){
+ const k=S.k=num('hits'),r=DATA.tests[S.case+1],pr=k>+r.k?1:k==+r.k?+r.tie_lower:0;
+ val('hits',k+' / '+r.n);
+ const desc=pr===1?t('排除至多五维。','Reject the five-dimensional cap.'):!pr?t('暂不排除至多五维。','Do not reject the cap.'):t('临界分数。以 171/200 的概率排除至多五维。','A tie. Reject the cap with probability 171/200.');
+ set('countResult',facts(desc)+`<div class="metrics">${metric(t('误报上界','False alarm ≤'),boundPct(r.size_upper))}${metric(t('检出率下界','Power ≥'),boundPct(r.power_bound,false))}</div>
+ <p class="fine">${S.case===2?t('已给双方各留 0.0005 的单轮条件成功率偏移。','The two conditional success probabilities may drift by 0.0005 each.'):t('按指定的理想源计算。','Computed under the specified ideal source.')} ${t('这些是整项检验的保证，不是给定当前分数的后验概率。','These are guarantees for the test, not posterior probabilities for this score.')}</p>`)
+}
+
+const ids=['00','01','10','11'];
+function worldView(){
+ if(!S.loss)Object.assign(S,{loss:Array(4).fill(.2),view:0,t:.42,u:.5});
+ head(t('总分相同，世界也相同吗？','Same score, same world?'),t('每格填这道题的失败概率。00、01、10 要求两端符号相同，11 要求相反。四题各占四分之一。','Enter the probability of losing each question. Require equal signs at 00, 01, 10 and opposite signs at 11. Standardise the four settings to equal weights.'),t('Ⅲ　共同模型与分站实验','III    TEST A COMMON MODEL'));
+ set('app',buttons([t('甲 · 80%','A · 80%'),t('乙 · 80%','B · 80%'),t('量子顶点','Quantum limit'),t('局域边界','Local edge'),'2015 −','2016 −','2016 +'],'worldCase',S.view)
+ +grid(`<h3>${t('四种设置的失败率','Loss by setting')}</h3>
+ <div class="cells">${S.loss.map((v,i)=>ctrl('l'+i,ids[i],0,1,'any',v,'changeLoss',i===0||i===3?'diag':'')).join('')}</div>
+ <div class="metrics" id="worldScores"></div><div id="lawInfo"></div>`,
+ `<h3>${t('两行能共用一对右站方向吗？','Can the two rows share Bob’s directions?')}</h3>
+ <div id="intervals"></div><div id="worldQ"></div><p class="fine">${t('横线是右站两方向内积 r 的允许区间。只检验相关数。这里没有指定每一站各自的边缘偏置。','The bars show allowed dot products r for Bob’s two settings. This tests correlators only. No local marginal biases are fixed.')}</p>`)
+ +grid(`<h3>${t('如果抽题器也受共同过去影响','Allow a shared past with the settings')}</h3>
+ <p class="help">${t('局域答案表。给定隐藏变量，两个开关仍独立，每台两项的概率都至少是 t。','Local plans. Given the hidden variable the switches remain independent, with each option at least t likely.')}</p>
+ ${ctrl('tFloor',t('条件概率下限 t','Setting floor t'),0,.5,'any',S.t,'worldCalc')}
+ <div id="local"></div>`,`<h3>${t('48 项检查中最紧的一项','The tightest of 48 tests')}</h3>
+ <div id="weights"></div>
+ <details><summary>${t('怎样计算余量？','How is slack computed?')}</summary>
+ <p>${t('先把偶数格的失败率换成 1 减该格失败率，一共八种翻法。再按六种权重加权。每次都减去 t²。48 个余量必须全部非负。','Complement any even subset of the four losses, giving eight versions. Apply each of six weight vectors and subtract t². Every one of the 48 margins must be nonnegative.')}</p></details>`,'equal')
+ +grid(`<h3>${t('另做一题。把频率还原成试次','A separate test using trial counts')}</h3>
+ <p class="help">${t('下表只用代尔夫特论文的 12 组汇总数，独立于上方滑块。预定试次数，容许装置记住过去。','The table uses 12 aggregate cells in the Delft papers. It is independent of sliders above. Fixed trial counts with memory allowed.')}</p>
+ ${ctrl('uFloor',t('每轮给定过去后的概率下限','Conditional setting floor each round'),.4,.5,.0001,S.u,'trialUpdate')}
+ <div id="bins"></div>`,`<h3>${t('尾概率说明什么？','What is the tail probability?')}</h3><div id="trialInfo"></div>
+ <p class="fine">${t('合并列把两个实验看作一次固定试次实验，仅为示例。原始输入来自 Hensen 等论文 2015 图 4a 与 2016 图 2。','Pooling treats both as one fixed experiment for illustration only. Inputs from Hensen et al., 2015 Fig. 4a and 2016 Fig. 2.')}</p>`,'equal'));
+ worldCalc();trialUpdate();
+}
+function worldCase(i){
+ S.view=i;
+ if(i<4)S.loss=[Array(4).fill(.2),[0,.4,.4,0],Array(4).fill((2-rt)/4),Array(4).fill(.25)][i];
+ else S.loss=DATA.counts.slice((i-4)*4,(i-3)*4).map(([a,b],j)=>(j===(i===6?2:3)?a:b)/(a+b));
+ worldView();
+}
+function changeLoss(){
+ S.loss=seq(4,i=>num('l'+i));S.view=-1;
+ document.querySelectorAll('#app>.actions button').forEach(b=>b.classList.remove("on"));
+ worldCalc();
+}
+function smallest(l,t){
+ const q=1-t,k=[q*q,t*q,t*q,t*t],weights=[...seq(4,i=>seq(4,j=>k[i^j])),[q/2,t/2,t/2,q/2],[t/2,q/2,q/2,t/2]];
+ let best={gap:Infinity};
+ for(const mask of [0,3,5,6,9,10,12,15]){
+  const v=l.map((a,i)=>(mask>>i)&1?1-a:a);
+  for(const w of weights){
+   let gap=w.reduce((s,z,i)=>s+z*v[i],0)-t*t;
+   if(gap<best.gap)best={gap,w,v,mask};
+  }
+ }
+ return best;
+}
+function floorMax(l){
+ if(smallest(l,.5).gap>=-1e-12)return .5;
+ let low=0,high=.5;
+ for(let j=0;j<44;j++){
+  const a=(low+high)/2;
+  if(smallest(l,a).gap>=-1e-15)low=a;else high=a;
+ }
+ return low;
+}
+function rangeOf(x,y){
+ const k=Math.sqrt(Math.max(0,(1-x*x)*(1-y*y)));
+ return [Math.max(-1,x*y-k),Math.min(1,x*y+k)];
+}
+function worldCalc(){
+ const l=S.loss,t0=S.t=num('tFloor');val('tFloor',fmt(t0,5));
+ l.forEach((p,i)=>val('l'+i,pct(p,3)));
+ const P=1-l.reduce((a,b)=>a+b,0)/4;
+ set("worldScores",metric(t('均匀抽题胜率','Uniform wins'),pct(P,4))+metric('CHSH  S',fmt(8*P-4,5)));
+ set('lawInfo',`<p class="help">${S.view<0?t('自定义表。逐格调节失败概率。','Custom law. Adjust the loss probabilities.'):S.view<4?t('合成的精确模型。切换甲、乙试试。','Exact synthetic probabilities. Try switching A and B.'):t('实测频率暂当精确概率，每格改成等权。正号组已按本地翻号换算。','Frequencies treated as exact laws and given equal cell weights. The plus herald has been relabelled locally.')}</p>`);
+ const c=l.map((v,i)=>(1-2*v)*(i===3?-1:1)),r=[rangeOf(c[0],c[1]),rangeOf(c[2],c[3])];
+ let lo=Math.max(...r.map(f=>f[0])),hi=Math.min(...r.map(f=>f[1]));
+ const ok=lo<=hi+1e-10;
+ const x=a=>280+200*a;
+ let g=ok?`<rect x="${x(lo)-1}" y="17" width="${Math.max(2,x(hi)-x(lo)+2)}" height="113" fill="#d9efe9"/>`:'';
+ for(const s of [-1,-.5,0,.5,1])g+=line(x(s),15,x(s),130)+text(x(s),150,s);
+ r.forEach(([a,b],i)=>{
+ const y=48+i*64,col=i?B:T;
+ g+=text(6,y,'u = '+i,'start')+line(x(-1),y,x(1),y,G,1.5)+line(x(a),y,x(b),y,col,5)+dot(x(a),y,col,6)+dot(x(b),y,col,6);
+ g+=text(280,y-20,'['+fmt(a)+',  '+fmt(b)+']','middle',col)
+ });
+ set('intervals',svg(166,g,t('两行允许的内积区间','Row-by-row dot products')));
+ set("worldQ",facts(ok?t('存在量子实现。公共内积可取 ','Quantum fit. One common dot product is ')+fmt((lo+hi)/2,6):t('两行的内积冲突。最小间隙为 ','No overlap. Interval gap ')+fmt(lo-hi,6),ok));
+ const gap=smallest(l,t0),cap=floorMax(l);
+ set('local',`<div class="metrics">${metric(t('仅按总分的上界','Mean-only cap'),fmt(Math.min(.5,Math.sqrt(Math.max(0,1-P))),6))}${metric(t('四格允许的最高 t','Full table t limit'),fmt(cap,6),'green')}</div>`+facts(gap.gap>=-1e-11?t('当前 t 下存在局域解释。','A local plan exists at this t.'):t('在当前 t 下没有这类局域解释。','No such local plan exists at this t.'),gap.gap>=-1e-11));
+ set('weights',table([t("格","Cell"),t("翻格","Flip"),t("权重","Weight"),t("贡献","Term")],seq(4,i=>[ids[i],gap.mask>>i&1?'✓':'—',fmt(gap.w[i],5),fmt(gap.w[i]*gap.v[i],5)]))+`<div class="eq">${fmt(gap.gap+t0*t0,7)} − ${fmt(t0*t0,7)} = <b>${sign(gap.gap,7)}</b></div>`);
+}
+function tail(n,k,p){
+ let term=p**n,sum=term;
+ for(let i=n;i>k;i--){term*=i*(1-p)/((n-i+1)*p);sum+=term}
+ return Math.min(sum,1);
+}
+function trialUpdate(){
+ let u=S.u=num("uFloor");val('uFloor',fmt(u,4));
+ let rows=DATA.records.map(([who,n,k,ideal,limit],i)=>[i===2?t('合并','Pooled'):who,k+'/'+n,fmt(tail(n,k,1-u*u),5),fmt(limit,5)]);
+ set('bins',table([t('组别','Run'),t('胜场','Wins'),t('右尾上界','Tail bound'),t('t 的 95% 上限','95% limit')],rows));
+ set('trialInfo',`<p>${t('在所设局域模型下，每轮至多以','For this local model a conditional win probability of')} ${pct(1-u*u,3)} ${t('的概率赢。右尾列给出赢到表列场数或更多的概率上界。末列按固定的 5% 水平反推，和滑块无关。','is the ceiling. The tail bounds the chance of at least as many wins. The last column inverts the 5% test and stays fixed.')}</p>`+facts(t('尾概率不是“某个世界为真”的概率。','The tail probability is not the probability that a model is true.')));
+}
+
+function betView(){
+ if(!S.rounds)Object.assign(S,{mode:0,rounds:[],log:0});
+ head(t('什么时候证据够了？','When is the evidence strong enough?'),t('从 1 开始。按表抽题，依胜负乘上一个数。达到 20 就排除量子模型。裁判的选题和装置独立，组内两格各占一半。','Start at 1. Choose settings as shown and multiply after each result. Reject the quantum model on reaching 20. The referee samples independently of the devices, fairly within each group.'),t('Ⅲ　可随时停止的合成实验','III    SYNTHETIC STOPPING EXPERIMENT'));
+ set('app',grid(`<h3>${t('选一台模拟装置','Simulate a device')}</h3>
+ ${buttons([t('乙表','Table B'),t('量子参照','Quantum reference'),t('甲表','Table A')],'betCase',S.mode)}
+ <p class="help">${[t('对角必胜，非对角胜率 60%。','Always wins on the diagonal. Wins 60% off it.'),t('对角胜率 289/290，非对角 81/145。','Wins with probabilities 289/290 and 81/145.'),t('每格都以 80% 获胜。','Every setting wins with probability 80%.')][S.mode]}</p>
+ ${table([t('组','Group'),t('概率','Choose'),t('胜乘','Win ×'),t('负乘','Loss ×')],[['00 / 11','17 / 29','290 / 289','0'],['01 / 10','12 / 29','29 / 27','29 / 32']])}
+ <div id="betControls" class="actions">${[1,100,2000].map(n=>`<button class="on" onclick="runBet(${n})">+ ${n} ${t('轮',n===1?'trial':'trials')}</button>`).join('')}<button onclick="betCase(${S.mode})">${t('重来','Restart')}</button></div>
+ <p class="fine">${t('乘到零就不可能再增长，演示也在此停下。每次重来是新实验，不可只保留最好的一次。','The demo stops at zero as well. Restarting creates a new experiment. Selecting only favourable runs invalidates the guarantee.')}</p>`,
+ `<h3>${t('对数余额随轮次变化','Log capital by trial')}</h3>
+ <div id="capital" aria-live="polite"></div><div id="betChart"></div><div id="verdict"></div>`)
+ +grid(`<h3>${t('最近五轮','Last five trials')}</h3><div id="bets"></div>`,
+ `<h3>${t('三个不同的预算','Three different budgets')}</h3>
+ ${table([t('目标','Target'),t('结果','Result')],[
+ [t('单轮胜率差最大的对角抽题比例','Diagonal share for best single gap'),'84.300%'],
+ [t('长期对数增长最优的对角抽题比例','Diagonal share for log growth'),'58.463%'],
+ [t('乙表下最优平均等待轮数，误报 ≤ 5%','Optimal mean wait under B, false alarm ≤ 5%'),'862.59 – 883.18'],
+ [t('预定最少轮数，误报和漏报均 ≤ 5%','Fixed trials, both errors ≤ 5%'),'1281']])}
+ <p class="fine">${t('这里用容易手算的 17/29，接近对数增长最优值。1281 轮的策略需要根据历史改题。','This demo uses 17/29, near the optimal log-growth share. The 1,281-round rule adapts to the observed history.')}</p>
+ <div class="actions"><button onclick="route(5)">${t('回放有限轮策略 →','Replay the finite test →')}</button></div>`,'equal'));
+ betInfo();
+}
+function betCase(i){S={rounds:[],mode:i,log:0};betView()}
+function runBet(n){
+ for(let j=0;j<n&&S.log<Math.log(20)&&Number.isFinite(S.log)&&S.rounds.length<30000;j++){
+  const diag=Math.random()<17/29;
+  const cell=(diag?['00','11']:['01','10'])[Math.random()<.5?0:1];
+  const prob=[[1,.6],[289/290,81/145],[.8,.8]][S.mode][diag?0:1];
+  const win=Math.random()<prob;
+  const step=diag?(win?290/289:0):(win?29/27:29/32);
+  S.log+=Math.log(step);
+  S.rounds.push({cell,win,step,log:S.log});
+ }
+ betInfo();
+}
+function betInfo(){
+ let n=S.rounds.length,zero=!Number.isFinite(S.log),passed=S.log>=Math.log(20),full=n>=30000;
+ set('capital',`<div class="metrics">${metric(t('已抽题','Trials'),n)}${metric(t('当前余额','Capital'),zero?'0':fmt(Math.exp(S.log),5),passed?'red':'green')}</div>`);
+ $('betControls').querySelectorAll('.on').forEach(b=>b.disabled=passed||zero||full);
+ let data=[0,...S.rounds.map(r=>r.log).filter(Number.isFinite)];
+ const lower=Math.min(...data,-.5),upper=Math.max(...data,3.5),x=i=>55+441*i/(n||1),y=v=>16+194*(upper-v)/(upper-lower);
+ let g=line(55,y(0),496,y(0))+text(45,y(0),'0','end')+text(55,237,'0')+text(500,237,n||1,'end');
+ g+=line(55,y(Math.log(20)),496,y(Math.log(20)),R,1.4,'4 5')+text(45,y(Math.log(20)),'ln 20','end',R);
+ g+=poly(data.map((v,i)=>[x(i),y(v)]),B,1.8)+dot(x(data.length-1),y(data.at(-1)),passed?R:T,5);
+ if(zero)g+=text(495,193,t('余额为零，停止','Zero capital. Stop.'),'end',R);
+ set('betChart',svg(250,g,t('当前对数余额。水平虚线为报警阈值。','Log capital. Dashed line marks rejection.')));
+ set('verdict',facts(passed?t('达到 20，排除所设量子模型。','Reached 20. Reject the stated quantum model.'):zero?t('对角格输了，乙表已被排除。','A diagonal loss rules out B.'):full?t('达到本演示的 30000 轮显示上限。','Reached the 30,000-trial display limit.'):t('尚未到 20。没有报警不代表已经证实量子模型。','Below 20. No alarm does not establish the quantum model.'),!passed));
+ set('bets',!n?`<p class="help">${t('先运行一轮，或一次运行多轮。','Try a single round or a batch.')}</p>`:table([t('轮','Round'),t('题','Cell'),t('胜负','Result'),t('乘数','Factor'),t('余额','Capital')],S.rounds.slice(-5).map((r,j,a)=>[n+j-a.length+1,r.cell,r.win?t('胜','Win'):t('负','Loss'),fmt(r.step,4),fmt(Math.exp(r.log),4)])));
+}
+
+function replayView(){
+ if(S.at===undefined)S.at=1;
+ head(t('只赢了 75.1%，为什么会被识破？','How did a 75.1% score give it away?'),t('这是程序保存的乙表合成轨迹。每轮先看当时选对角组的概率，再看真正抽到的题和胜负。它与上一页用的固定乘数是两套策略。','Replay an archived run on synthetic B. Inspect the chance of picking the diagonal before each setting and outcome. This policy differs from the preceding fixed multipliers.'),t('Ⅲ　1281 轮的自适应检验','III    1,281-ROUND ADAPTIVE TEST'));
+ set('app',grid(`<h3>${t('沿一条决策路径走','Walk one decision path')}</h3>
+ ${ctrl('at',t('当前轮次','Trial'),1,DATA.trace.length,1,S.at,'replayUpdate')}
+ <div class="actions"><button onclick="seek(-1)">− 1</button><button onclick="seek(1)">+ 1</button><button onclick="seek(100)">+ 100</button><button onclick="seek(1281)">${t('末轮','Last')}</button></div>
+ <div id="lastTrial"></div><div id="record"></div>`,
+ `<h3>${t('抽对角组的概率并不固定','The diagonal share is adaptive')}</h3>
+ <div id="replayChart"></div><div id="where"></div>
+ <p class="fine">${t('整条曲线提前画出，圆点跟随所选轮次。这里回放的是一条路径，无法从它单独验证最优性。','The chart reveals the complete run. The dot tracks the selected round. One path alone cannot establish optimality.')}</p>`)
+ +grid(`<h3>${t('只看胜率会漏掉什么？','What does the win fraction hide?')}</h3>
+ <p>${t('这次对角格总共出现 452 次，每次都赢。非对角的 829 场赢了 510 场。后期更多抽较难的非对角题，总分自然会降低。最后的判据用到了题目和胜负的先后次序。','All 452 diagonal trials were wins. Off diagonal, 510 of 829 were wins. Later play favoured the harder cells, lowering the overall score. The rule uses settings and results in order.')}</p>
+ <div class="hint">${t('裁判最后排除了量子模型。乙表是人为构造的反例，这条路径不来自实验室。','The referee rejected the quantum model. B is synthetic. This path did not come from a laboratory.')}</div>`,
+ `<h3>${t('为什么不能少一轮？','Why one fewer trial fails')}</h3>
+ ${table([t('固定轮数','Trials'),t('较大错误率','Larger error'),t('证据','Evidence')],[
+ ['1280','> 5.00048%',t('通用下界','All policies')],['1281','< 4.9935%',t('可行策略','Attained cap')]])}
+ <p class="fine">${t('第三篇第 36–43 节给出证明。程序 bell.cpp 用整数检查两侧。零假设可以依过去改变量子表，不能预知本轮抽题。备择是条件概率固定的乙表。','Part III, §§36–43. The program bell.cpp checks both sides with integers. The null may choose a quantum table based on the past, without knowing this setting. B has fixed conditional probabilities.')}</p>`,'equal'));
+ replayUpdate();
+}
+function seek(i){$('at').value=i===1281?1281:num('at')+i;replayUpdate()}
+function replayUpdate(){
+ const n=S.at=num("at"),all=DATA.trace,row=all[n-1],d=2**22;
+ val('at',n+' / '+all.length);
+ set('lastTrial',`<div class="metrics">${metric(t('抽对角的概率','Diagonal probability'),pct(row[0]/d,4),'blue')}${metric(t('实际设置','Actual setting'),ids[row[1]]+'　'+(row[2]?t('胜','Win'):t('负','Loss')),row[2]?'green':'red')}</div>`);
+ const first=Math.max(0,Math.min(n-3,all.length-5));
+ set('record',table([t('轮','Trial'),t('对角概率','Diagonal'),t('格','Cell'),t('结果','Result')],all.slice(first,first+5).map((r,i)=>[first+i+1,pct(r[0]/d,3),ids[r[1]],r[2]?t('胜','Win'):t('负','Loss')]),n-1-first));
+ const x=i=>56+441*(i-1)/(all.length-1),y=p=>212-190*p/.6;
+ const g=axes(x,y,[1,320,640,960,1281],[0,.2,.4,.6],String,j=>pct(j,0))+poly(all.map((r,i)=>[x(i+1),y(r[0]/d)]),T,1.7)+line(x(n),15,x(n),214,B,1.1,'3 3')+dot(x(n),y(row[0]/d),R,6);
+ set('replayChart',svg(251,g,t('各轮抽到对角组的概率','Chance of drawing a diagonal trial')));
+ const ds=all.slice(0,n).filter(r=>[0,3].includes(r[1])).length,wins=all.slice(0,n).reduce((a,b)=>a+b[2],0);
+ set('where',`<div class="metrics">${metric(t('累计胜场','Wins'),wins+' / '+n)}${metric(t('累计对角题','Diagonal trials'),ds)}${metric(t('截至本轮胜率','Win fraction'),pct(wins/n,2))}</div>`);
+}
+
+const storageModes=()=>[t('只留经典','Classical'),t('上限 1','Cap 1'),t('平均 1','Mean 1'),t('存三维','Dim 3'),t('上限 2','Cap 2'),t('平均 2','Mean 2'),t('存五维','Dim 5'),t('完整保存','Full')];
+const frac=x=>String(x).split('/').map(Number).reduce((a,b)=>a/b);
+function repeatView(){
+ S.mem??=1;S.game??=0;S.lamp??=null;S.q??=.75;S.dep??=0;
+ head(t('我真的把同一个实验做了两次吗？','Did I really do the same experiment twice?'),
+ t('两颗六维粒子先后到达。第一颗留下的量子记忆有多大？每对结束就清空。制备可以逐对改变，不能预知本对的随机测量。','Two six-dimensional systems arrive in sequence. Choose how much of the first survives until the second. Quantum memory is reset after every pair. Preparations may change between pairs but cannot anticipate the private setting.'),
+ t('Ⅳ　重复本身也可以检验','IV    TESTING REPETITION ITSELF'));
+ set('app',grid(`<h3>${t('给制备者哪两种选择？','Which two preparations?')}</h3>
+ <div class="case-select">${[t('同一状态与正交','Common vs orthogonal'),t('纯态与正交','Pure vs orthogonal'),t('纯度至少一半','Purity ≥ ½'),t('纯度等于一','Purity 1')].map((x,i)=>`<button aria-pressed="${i===S.game}" onclick="newGame(${i})">${x}</button>`).join('')}</div>
+ <div id="prepInfo"></div>
+ <p class="help">${t('存储预算按量子比特计。上限每次都要遵守，平均预算允许偶尔占用三个。','Storage is in qubits. A cap always applies. A conditional mean allows occasional use of three.')}</p>
+ <div class="actions">${storageModes().map((x,i)=>`<button aria-pressed="${i===S.mem}" onclick="newMeter(${i})">${x}</button>`).join('')}</div>
+ <div id="repeatPower"></div>`,
+ `<h3>${t('最少需要多少对？','Minimum number of pairs')}</h3>
+ <div id="repeatBars" class="bars"></div><div id="repeatNote"></div>`,'equal')+
+ grid(`<h3>${t('三种灯号的概率','The three possible lights')}</h3>
+ <div id="lampLaw"></div>
+ <p class="help">${t('若两颗都落在保留的子空间，测交换，亮 + 或 −。落在外面亮 0。','When both enter the stored subspace, swap gives + or −. Outside gives 0.')}</p>
+ <div class="actions"><button onclick="lampRun(0)">${t('模拟甲','Simulate A')}</button><button onclick="lampRun(1)">${t('模拟乙','Simulate B')}</button>
+ <button onclick="lampRun(2)">${t('试临界计数','At the boundary')}</button></div>
+ <div id="lampRun"></div>`,
+ `<h3>${t('怎样判读？','How to decide')}</h3><div id="ruleLamp"></div>`,'equal')+
+ grid(`<h3>${t('把独立性悄悄拿掉','Remove independence')}</h3>
+ <p>${t('另做一个硬币实验。两次正面概率相同，改变两次之间的负相关。','A separate coin experiment. Keep equal marginal probabilities and change the negative dependence.')}</p>
+ ${ctrl('coinP',t('每次正面概率','Heads probability'),0,1,.01,S.q,'coinView')}
+ ${ctrl('dep',t('从独立到最强负相关','Independent to most negative'),0,1,.01,S.dep,'coinView')}
+ <div class="actions"><button onclick="coinSet(0)">${t('独立','Independent')}</button><button onclick="coinSet(1)">${t('分差消失','Erase the gap')}</button></div>`,
+ `<h3>${t('两次同面的概率','Match probability')}</h3>
+ <div id="coinInfo"></div>`,'equal'));
+ updateMeter();coinView()
+}
+function coinSet(d){$('coinP').value=.75;$('dep').value=d;coinView()}
+function coinView(){
+ const q=S.q=num('coinP'),d=S.dep=num('dep');
+ val('coinP',pct(q,0));val('dep',pct(d,0));
+ const hh=(1-d)*q*q+d*Math.max(0,2*q-1),xt=q-hh,tt=Math.max(0,1-hh-2*xt);
+ const m=hh+tt,g=m-.5,expected=2*(q-.5)**2;
+ set("coinInfo",table(['',t('第二次正','Heads 2'),t('第二次反','Tails 2')],[[t('第一次正','Heads 1'),pct(hh,3),pct(xt,3)],[t('第一次反','Tails 1'),pct(xt,3),pct(tt,3)]])+
+ `<div class="metrics">${metric(t('独立时同面','If independent'),pct(.5+expected,3))}${metric(t('当前同面','Actual match'),pct(m,3),'blue')}</div>`+
+ facts(Math.abs(g)<1e-10&&Math.abs(q-.5)>1e-9?t('同面概率和公平硬币独立抛两次一样。只看这个分数，分不出来。','This matches two independent fair flips. This score alone cannot tell them apart.'):
+ t('比公平硬币独立抛两次多出的概率','Excess over two independent fair flips')+'　'+sign(Math.abs(g)<1e-10?0:g,5),Math.abs(g)>1e-10));
+}
+function newGame(i){S.game=i;S.lamp=null;repeatView()}
+function newMeter(i){S.mem=i;S.lamp=null;repeatView()}
+function getLamp(i){
+ const g=S.game,m=DATA.meter[i],s=['0','0','1/2','1'][g];
+ const row=DATA.repeats.find(v=>v.r===m.r&&v.s===s);
+ return {m,row,r:+frac(m.r),n:g===1?(m.pure_zero_error_n==='impossible'?0:+m.pure_zero_error_n):+row.n}
+}
+function lampProb(r,s){return [(r+1)*(1+s)/14,(6-r)*(6-s)/35,(r-1)*(1-s)/10]}
+function updateMeter(){
+ const g=S.game,{r,m,n,row}=getLamp(S.mem),mean=m.r.includes('/');
+ const fo=g===1, sA=fo?1:1/6,sB=[0,0,.5,1][g];
+ S.probs=[lampProb(r,sA),lampProb(r,sB)];
+ const label=[
+ t('甲每对把同一状态独立制备两次，允许混态。乙每对发两个正交纯态。','A repeats one state independently, allowing mixtures. B sends orthogonal pure states.'),
+ t('甲把同一纯态制备两次，乙发正交纯态。现在要求零误报。','A repeats a pure state. B sends orthogonal pure states. Require zero false alarms.'),
+ t('甲为两颗独立的最大混合态。乙独立重复同一状态，纯度至少一半。','A sends two independent maximally mixed states. B repeats a state with purity at least ½.'),
+ t('甲为两颗独立的最大混合态。乙重复一个纯态。','A sends two independent maximally mixed states. B repeats a pure state.')][g];
+ set('prepInfo',`<div class="hint">${label} ${fo?t('漏报至多 5%。','At most 5% misses.'):t('两种错误各至多 5%。','Up to 5% per error.')}</div>`);
+ const mix=mean?t('每对以 '+(m.r==='8/3'?'1/3':'2/3')+' 的概率占用三量子比特，否则不存量子态。','Use three qubits with probability '+(m.r==='8/3'?'1/3':'2/3')+' per pair and zero otherwise.'):
+ t('第一颗最多保留 '+r+' 维。','Keep up to '+r+' dimensions from the first arrival.');
+ set('repeatPower',`<div class="metrics">${metric(t('最少对数','Pairs'),n||t('做不到','Impossible'),n?'green':'red')}${metric(t('发射总数','Emissions'),n?2*n:'—')}</div><p class="fine">${mix}</p>`);
+ const counts=storageModes().map((_,i)=>getLamp(i).n),scale=Math.max(...counts);
+ set('repeatBars',counts.map((q,i)=>`<div class="bar storage ${i===S.mem?'best active':q===0?'special':''}"><span>${storageModes()[i]}</span><div><i style="width:${100*q/scale}%"></i></div><b>${q||t('无解','None')}</b></div>`).join(''));
+ set('repeatNote',fo?facts(t('同一纯态永远不会亮 −。只留经典信息时，乙也点不亮它。','Identical pure states never give −. With classical memory, neither can B.')):
+ `<p class="fine">${t('在最难的一对制备上，任何合规仪器的记录均可由三种灯号模拟。临界值用整数核算。','For a hard pair of sources every permitted record can be simulated from these lights. Integer calculations certify the cutoffs.')}</p>`);
+ set('lampLaw',table([t('边界','Boundary'),'+','0','−'],S.probs.map((v,i)=>[i?t('乙','B'):t('甲','A'),...v.map(x=>pct(x,2))])));
+ let rule;
+ if(fo)rule=n?t('出现一次 − 就判乙。乙被漏掉的概率是每轮都不亮 − 的概率。','Call B on the first minus. The miss probability is the chance of no minus throughout.')+'<div class="metrics">'+metric(t('少一对时漏报','Miss one pair earlier'),pct((1-S.probs[1][2])**(n-1),5),'red')+metric(t('本轮漏报','Miss at this horizon'),pct((1-S.probs[1][2])**n,5),'green')+'</div>':
+ t('零误报下没有有限解。只有经典记录时，乙可能出现的每条记录，最难的甲也能给出。可改成存 1 量子比特。','No finite solution at zero false alarms. Every classical transcript possible for B is possible for a hard A. Try one qubit.');
+ else {
+   const weights=[[5,6,7],null,[15,11,7],[2,1,0]][g];
+   rule=`<p>${t('依次为 +、0、− 赋权','Weights for +, 0, −')} <b>${weights.join(' · ')}</b>${t('。','.')}${t('把权重逐对相乘，超过临界计数对应的乘积就判乙。相等时判乙的概率为',' Call B above the product at the boundary. At equality call B with probability')} ${pct(row.tie_num_1e8/1e8,6)}${t('。','.')}</p>
+   <div class="metrics">${metric(t('少一对的检出率上界','Power cap one pair earlier'),boundPct(row.prev_power_upper),'red')}${metric(t('本轮检出率下界','Power floor'),boundPct(row.power_lower,false),'green')}</div>`;
+   if(g===0)rule+=`<p class="fine">${t('若每对交付记录的条件分布都可被任意改动，双方总变差预算各达到 ','Allow arbitrary changes in each delivered conditional law. At a total variation radius of ')}<b>${m.noise}</b>${t(' 时，两种来源就能给出相同记录。这里的最少对数按没有这种改动计算。',' per side the two sources can coincide. Trial counts here assume undistorted records.')}</p>`
+ }
+ set('ruleLamp',rule);
+ lampShow()
+}
+function lampRun(type){
+ const {n,row}=getLamp(S.mem);
+ if(!n){S.lamp=null;lampShow();return}
+ const g=S.game;
+ let counts=[0,0,0];
+ if(type===2){counts=g===1?[0,n-1,1]:[+row.plus,n-row.plus-row.minus,+row.minus];if(g===1&&S.mem===7)counts=[n-1,0,1]}
+ else {let p=S.probs[type];for(let i=0;i<n;i++){let u=Math.random();counts[u<p[0]?0:u<p[0]+p[1]?1:2]++}}
+ const score=v=>[[5,6,7],[],[15,11,7],[2,1,0]][g].reduce((a,x,i)=>a*BigInt(x)**BigInt(v[i]),1n);
+ if(g===1)S.lamp=[counts,+(counts[2]>0),type];
+ else{
+   const cutoff=score([+row.plus,n-row.plus-row.minus,+row.minus]),z=score(counts);
+   S.lamp=[counts,z===cutoff?row.tie_num_1e8/1e8:+(z>cutoff),type]
+ }
+ lampShow()
+}
+function lampShow(){
+ const {n}=getLamp(S.mem);
+ document.querySelectorAll('[onclick^="lampRun("]').forEach(e=>{e.disabled=!n});
+ if(!S.lamp){set('lampRun',`<p class="fine">${t('模拟使用上表的边界概率。它不参与最优性证明。','Runs use the boundary probabilities above. They illustrate the rule.')}</p>`);return}
+ const [v,p,source]=S.lamp;
+ set("lampRun",facts([t('模拟甲','Simulated A'),t('模拟乙','Simulated B'),t('边界示例','Boundary example')][source]+'　'+v.join(' / ')+'<br>'+t('按规则判乙的概率','Chance of calling B')+'　'+pct(p,6),source===2||(+source===p)));
+}
+
+render();
+</script>
+</body>
+</html>
