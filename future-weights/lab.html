@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>未来有了，概率从哪儿来？</title>
+<style>
+:root {
+  --paper:#fbf9f2; --ink:#152f31; --muted:#536662; --line:#d6d9cd;
+  --teal:#056c62; --rust:#a84526; --blue:#265e91; --violet:#73528c;
+  --wash:#e8f0e9; --sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Songti SC","STSong","SimSun",serif;
+  --math:Cambria,"Times New Roman","Songti SC",serif;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);margin:0}
+main{width:min(1040px,92%);margin:auto;padding-bottom:5rem}
+button,input,summary{cursor:pointer}
+button{
+  background:transparent;border:1px solid #9baaa1;color:var(--ink);
+  font:600 14px/1.3 var(--sans);padding:9px 15px;border-radius:3px;min-height:40px
+}
+button:hover{border-color:var(--teal);background:var(--wash)}
+button[aria-pressed=true],button.solid{color:white;background:var(--ink);border-color:var(--ink)}
+button.solid:hover{background:var(--teal)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px 0 17px;border-bottom:1px solid var(--ink)}
+.name{display:flex;gap:11px;align-items:center;font-size:12px;font-weight:650;letter-spacing:.11em;text-transform:uppercase}
+.mark{width:36px;height:36px;flex:none}
+.langs{display:flex;gap:3px}
+.langs button{min-height:34px;border:0;padding:7px 11px;font-size:13px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.27;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,59px);padding:36px 0 14px;letter-spacing:-.025em}
+.intro{font-size:clamp(16px,1.85vw,20px);max-width:47em;line-height:1.7}
+.meta,.caption,.hint,footer{font-size:14px;color:var(--muted)}
+.meta{margin-top:9px}
+.meta b{color:var(--rust)}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+summary{color:var(--teal);font-weight:600;line-height:1.6;padding:4px 0}
+details[open] summary{margin-bottom:10px}
+details p,li{margin-top:9px;max-width:59em}
+.math,.eq,.read,.coord{font-family:var(--math);font-variant-numeric:tabular-nums}
+.eq{font-size:19px;margin:10px 0;line-height:1.7;overflow-wrap:anywhere}
+.eq small{font:14px/1.6 var(--sans);color:var(--muted)}
+sub,sup{font-size:.72em;line-height:0}
+section{border-top:1px solid var(--ink);margin-top:36px;padding-top:23px}
+h2{display:flex;gap:20px;font-size:clamp(25px,3.1vw,34px);align-items:baseline}
+.no{font:italic 24px/1 var(--serif);color:var(--rust)}
+.lead{margin:12px 0 20px;max-width:59em}
+.workbench{display:grid;grid-template-columns:minmax(260px,0.91fr) minmax(0,1.68fr);gap:30px;align-items:center}
+.knobs{padding-right:26px;border-right:1px solid var(--line)}
+.row,.key,.buttons,.level{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.level{justify-content:space-between;line-height:1.4}
+.key{gap:15px;font:600 15px var(--math);justify-content:center}
+.key i,.row i{display:inline-block;background:currentColor;border-radius:50%;width:9px;height:9px;margin-right:6px}
+.knob label{font:italic 21px var(--math)}
+output{font:600 17px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.knob{margin-bottom:6px}
+.buttons{margin-top:8px;gap:6px}
+.buttons button{padding:8px 12px;flex:auto}
+.knobs .hint{margin-top:14px}
+.knobs .row{margin-bottom:6px}
+input[type=range]{
+  width:100%;margin:0;display:block;min-height:32px;accent-color:var(--accent,var(--teal))
+}
+.diagrams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 10px}
+svg{display:block;max-width:100%}
+.diagram{text-align:center;padding:7px 0 10px;background:#fffef9;border:1px solid #e5e6dc}
+.diagram svg{width:100%;height:auto}
+.coord{font-size:clamp(16px,1.85vw,20px);line-height:1.4;display:block}
+.diagram .caption{font-size:13px}
+.hint.center{text-align:center}
+.balance{margin-top:20px;padding:16px 21px 18px;background:var(--wash)}
+.read{font-size:clamp(27px,3.2vw,36px);letter-spacing:-.02em;font-weight:600;color:var(--teal)}
+.status{font-size:15px;color:var(--teal);font-weight:600}
+.track{position:relative;height:10px;background:#d1d9d0;margin:15px 0 8px}
+#fill{height:100%;background:var(--teal)}
+.tick{position:absolute;width:2px;background:var(--rust);top:-6px;bottom:-6px;left:93.30127019%}
+.scale{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;color:var(--muted);gap:8px}
+.rust{color:var(--rust)}
+.calculation{font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+#chart{width:100%;height:auto;cursor:crosshair;touch-action:pan-y}
+.plot{border:1px solid var(--line);background:#fffef9;padding:8px}
+.plot figcaption{text-align:center;margin:2px 6px 6px}
+.recipe{padding:14px 18px;background:var(--wash);border-left:3px solid var(--teal);margin-top:17px}
+.recipe.over{background:#f5e9dd;border-color:var(--rust)}
+.recipe h3{font:650 17px/1.6 var(--sans)}
+.recipe p{margin-top:6px;font-size:15px}
+.weights{display:flex;height:10px;margin:12px 0 5px;background:#ced6ca}
+.weights span{background:var(--teal)}
+.noise label{font-size:16px;font-weight:600}
+.noise input{height:40px}
+.noise .level{margin-top:12px}
+.noise .read{font-size:32px}
+.tiny{font-size:13px;line-height:1.6}
+.table-title{font-weight:600;font-size:14px;margin-bottom:12px;color:var(--muted)}
+table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{border:2px solid var(--paper);font-size:15px;padding:5px}
+td{background:#e1ede6}
+td.hi{background:var(--teal);color:white}
+th{font-weight:500;font-size:14px}
+tfoot td{border-top:1px solid var(--ink);background:transparent;color:var(--teal);font-weight:650}
+.disc{padding:17px 20px;border-left:3px solid var(--rust);margin-top:24px;background:#f6eee2}
+.disc strong{color:var(--rust)}
+footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:15px 0;margin-top:32px}
+a{color:var(--teal)}
+@media(max-width:830px){
+  .workbench,.grid2{grid-template-columns:1fr;gap:20px}
+  .knobs{padding:0;border:0}
+  .knob{display:grid;grid-template-columns:94px 1fr;gap:18px}
+  .knobs .buttons{max-width:440px}
+  .diagram svg{max-height:259px}
+  .grid2 .plot{max-width:530px;justify-self:center}
+  .noise{order:-1}
+  section{margin-top:28px}
+}
+@media(max-width:520px){
+  body{font-size:15px}
+  .name{letter-spacing:.025em;font-size:11px;gap:6px}
+  .mark{width:26px;height:26px}
+  .mast{padding:16px 0 12px}
+  .langs button{font-size:12px;padding:8px}
+  .knob{margin-bottom:3px}
+  .buttons button{padding:7px}
+  h2{gap:12px}
+  h1{padding-top:23px}
+  .balance{padding:11px 12px 15px}
+  .calc{display:block}
+  .key{gap:10px;font-size:14px}
+  .diagrams{gap:5px}
+  .coord{font-size:15px}
+  .diagram .caption{font-size:11px}
+  .scale{text-align:center;font-size:12px}
+  .eq{font-size:17px}
+  th,td{font-size:13px;padding:5px 2px}
+}
+@media print {button,.langs,input{display:none}details>*{display:block!important}body{font-size:12pt}.grid2,figure,.balance{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main id="top">
+<header class="mast">
+  <div class="name">
+    <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+      <path d="M18 3 3 30h30ZM18 3v18L3 30m15-9 15 9" fill="none" stroke="#879b93" stroke-width="1.25"/>
+      <circle cx="18" cy="3" r="3" fill="#056c62"/><circle cx="3" cy="30" r="3" fill="#a84526"/>
+      <circle cx="33" cy="30" r="3" fill="#265e91"/><circle cx="18" cy="21" r="3" fill="#73528c"/>
+    </svg>
+    <span data-en="Physics notes · Offline lab">物理随笔 · 离线实验</span>
+  </div>
+  <nav class="langs" aria-label="语言 / Language">
+    <button id="zh" type="button" lang="zh-Hans" aria-pressed="true">中文</button>
+    <button id="en" type="button" lang="en" aria-pressed="false">English</button>
+  </nav>
+</header>
+<h1 data-en="Where do the odds come from?">未来有了，概率从哪儿来？</h1>
+<p class="intro" data-en="Four paths share one unit of light. If every shot sends exactly a quarter down each path, can random phases reproduce every interference pattern?">四条路径共用一份光。假如每一次都给每条路恰好四分之一的亮度，光靠随机改变相位，能拼出所有干涉图样吗？</p>
+<p class="meta" data-en="<b>Thought experiment.</b> We assume the four alternatives can interfere. General relativity supplies no such apparatus for recombining spacetimes."><b>思想实验。</b>这里额外假定四个选项可以相干叠加。广义相对论没有给我们一台能把不同时空重新合束的仪器。</p>
+<details>
+  <summary data-en="Set up the four paths and the filter">先看四条路径和滤波器怎样设置</summary>
+  <p data-en="Write ω = exp(2πi/3). Put four unit columns into a two-row matrix V. Their pairwise inner products make up G.">记 ω = exp(2πi/3)。把下面四个单位列向量并排放进两行的矩阵 V，两两取内积就得到 G。</p>
+  <div class="eq">v₁ = (1, 0)ᵀ &nbsp;·&nbsp; v<sub>k+2</sub> = (1/√3, √(2/3) ω<sup>k</sup>)ᵀ &nbsp; (k = 0, 1, 2)<br>
+    G = V<sup>†</sup>V &nbsp;·&nbsp; G<sub>ij</sub> = v<sub>i</sub><sup>†</sup>v<sub>j</sub> &nbsp;·&nbsp; P = G/2</div>
+  <p data-en="Since 1 + ω + ω² = 0, the two rows are orthogonal and each has squared length 2. Hence VV<sup>†</sup> = 2I₂, G² = 2G, and P² = P = P<sup>†</sup>. Our filter passes the part of the input in this two-dimensional subspace.">由 1 + ω + ω² = 0，两行正交，每行的长度平方都是 2。于是 VV<sup>†</sup> = 2I₂，G² = 2G，P² = P = P<sup>†</sup>。滤波器只放行输入落在这个二维子空间里的部分。</p>
+</details>
+<section>
+  <h2><span class="no">01</span><span data-en="How much light can you get through?">最多能让多少光通过？</span></h2>
+  <p class="lead" data-en="Keep the first phase at zero. Turn the other three and watch the arrows add up in two complex planes. Try to get both sums large at once.">把第一路的相位固定为零。转动另外三路，看看两个复平面里的箭头怎样首尾相接。试试能不能让两边的合向量同时变长。</p>
+  <div class="workbench">
+    <div class="knobs">
+      <div class="row math"><span>z = (1, e<sup>iα</sup>, e<sup>iβ</sup>, e<sup>iγ</sup>)ᵀ</span></div>
+      <div class="knob" style="--accent:var(--rust)">
+        <div class="level"><label for="a" style="color:var(--rust)">α</label><output id="a0" for="a"></output></div>
+        <input id="a" type="range" min="-180" max="180" step="1" value="42">
+      </div>
+      <div class="knob" style="--accent:var(--blue)">
+        <div class="level"><label for="b" style="color:var(--blue)">β</label><output id="b0" for="b"></output></div>
+        <input id="b" type="range" min="-180" max="180" step="1" value="130">
+      </div>
+      <div class="knob" style="--accent:var(--violet)">
+        <div class="level"><label for="c" style="color:var(--violet)">γ</label><output id="c0" for="c"></output></div>
+        <input id="c" type="range" min="-180" max="180" step="1" value="-60">
+      </div>
+      <p class="hint" data-en="Try the four settings that attain the bound.">代入四组恰好达到上限的相位。</p>
+      <div class="buttons">
+        <button class="peak" data-en="I">一</button><button class="peak" data-en="II">二</button>
+        <button class="peak" data-en="III">三</button><button class="peak" data-en="IV">四</button>
+        <button class="solid" id="random" data-en="Shuffle">随机试试</button>
+      </div>
+    </div>
+    <div>
+      <div class="key" aria-hidden="true">
+        <span style="color:var(--teal)"><i></i>1</span><span style="color:var(--rust)"><i></i>e<sup>iα</sup></span>
+        <span style="color:var(--blue)"><i></i>e<sup>iβ</sup></span><span style="color:var(--violet)"><i></i>e<sup>iγ</sup></span>
+        <span data-en="⇢ Sum">⇢ 合向量</span>
+      </div>
+      <div class="diagrams">
+        <figure class="diagram"><svg id="A" viewBox="-153 -122 306 244" aria-hidden="true"></svg>
+          <figcaption><strong class="coord" id="va"></strong><span class="caption" id="nA"></span></figcaption>
+        </figure>
+        <figure class="diagram"><svg id="B" viewBox="-153 -122 306 244" aria-hidden="true"></svg>
+          <figcaption><strong class="coord" id="vb"></strong><span class="caption" id="nB"></span></figcaption>
+        </figure>
+      </div>
+      <p class="hint center" data-en="Each grid step is one unit. The first path contributes zero to B.">每格一单位。第一路对 B 的贡献为零。</p>
+    </div>
+  </div>
+  <div class="balance">
+    <div class="level"><span class="math calculation">S = (|A|² + |B|²) / 8</span><span class="read" id="score"></span></div>
+    <div class="track" aria-hidden="true"><div id="fill"></div><span class="tick"></span></div>
+    <div class="scale"><span>0</span><span class="rust" data-en="Equal-brightness ceiling &nbsp; (2 + √3)/4 ≈ 93.30%">逐次等亮的上限 &nbsp; (2 + √3)/4 ≈ 93.30%</span><span>100%</span></div>
+    <div class="status" id="gap" aria-live="polite"></div>
+  </div>
+  <details>
+    <summary data-en="Check the sums by hand">把两个分量手算一遍</summary>
+    <p data-en="Each unscaled entry of z has magnitude one. The physical input z/2 has unit norm and brightness 1/4 on each path. Write Vz = (A, B)ᵀ.">z 的每一项模长为 1。实际输入为 z/2，总范数为 1，每路亮度为 1/4。写 Vz = (A, B)ᵀ。</p>
+    <div class="eq">A = 1 + (e<sup>iα</sup> + e<sup>iβ</sup> + e<sup>iγ</sup>) / √3<br>
+      B = √(2/3) (e<sup>iα</sup> + ω e<sup>iβ</sup> + ω² e<sup>iγ</sup>)<br>
+      S = (z/2)<sup>†</sup>P(z/2) = z<sup>†</sup>Gz / 8 = ‖Vz‖² / 8</div>
+    <p id="manual" class="eq"></p>
+    <p data-en="For setting k, take the phases of column k of G, zᵢ = Gᵢₖ / |Gᵢₖ|. Setting I gives A = 1 + √3 and B = 0. All four settings reach the same ceiling.">第 k 组相位来自 G 的第 k 列，zᵢ = Gᵢₖ / |Gᵢₖ|。第一组给出 A = 1 + √3，B = 0。四组都恰好达到同一个上限。</p>
+  </details>
+  <details>
+    <summary data-en="Why 93.30% is a theorem, even with continuously adjustable knobs">即使旋钮能无级调节，为什么仍然不能超过 93.30%？</summary>
+    <p data-en="For any unit two-vector y, set xᵢ = |vᵢ<sup>†</sup>y|. Then 0 ≤ xᵢ ≤ 1. The four columns give two identities.">任取二维复单位向量 y，令 xᵢ = |vᵢ<sup>†</sup>y|，有 0 ≤ xᵢ ≤ 1。这四个列向量给出两个恒等式。</p>
+    <div class="eq">∑ xᵢ² = 2 &nbsp;·&nbsp; ∑ xᵢ⁴ = 4/3</div>
+    <p data-en="To check the second identity, put t = |y₁|². The last three squared overlaps are (2−t)/3 plus cosines spaced 120° apart with amplitude 2√(2t(1−t))/3. The three cosines sum to zero and their squares sum to 3/2.">核对第二式时，令 t = |y₁|²。后三个 xᵢ² 都是 (2−t)/3 加上一项余弦，振幅为 2√(2t(1−t))/3，相位相隔 120°。三个余弦之和为零，平方和为 3/2。</p>
+    <div class="eq">∑ xᵢ⁴ = t² + (2−t)² / 3 + 4t(1−t) / 3 = 4/3</div>
+    <p data-en="Put a = 1/√3. On this interval the following polynomial sits above x and touches it at a and 1.">取 a = 1/√3。在这个区间内，下面的多项式不低于 x，并在 a 和 1 两点取等。</p>
+    <div class="eq">Q(x) = x + <wbr>(1−x)(x−a)²(x+1+2a) / <wbr>[2a(1+a)²]</div>
+    <p data-en="Expand Q. The linear and cubic terms cancel, so ∑Q(xᵢ) is constant by the two identities. Evaluate it at y = v₁, where the four overlaps are 1, a, a, a. Finally take y parallel to Vz when Vz ≠ 0.">展开 Q，一次和三次项恰好消掉。由两个恒等式，∑Q(xᵢ) 是常数。代入 y = v₁，四个模长刚好是 1、a、a、a。最后，当 Vz ≠ 0 时，取 y 与 Vz 同向。</p>
+    <div class="eq">‖Vz‖ = |y<sup>†</sup>Vz| ≤ ∑ xᵢ ≤ ∑ Q(xᵢ) = 1 + √3<br>
+      S ≤ (1 + √3)² / 8 = (2 + √3) / 4</div>
+    <p data-en="An average of shots below a ceiling stays below it, however the phases are correlated across the four paths.">每次都不超过这条线，取平均也不会越过它，四路相位怎样相关都一样。</p>
+  </details>
+</section>
+<section>
+  <h2><span class="no">02</span><span data-en="How much noise hides the difference?">混入多少噪声，差别就消失了？</span></h2>
+  <p class="lead" data-en="Now fix only the average brightness of each path. The target correlation matrix is C(v) = vG + (1−v)I₄. Slide from pure white noise to the full four-path signal.">现在只把每路的平均亮度固定在四分之一。目标相关矩阵为 C(v) = vG + (1−v)I₄。从左到右，白噪声逐渐退去，四路间的关联逐渐恢复。</p>
+  <div class="grid2">
+    <figure class="plot">
+      <svg id="chart" viewBox="0 0 440 292" aria-hidden="true"></svg>
+      <figcaption class="caption" data-en="Tap the graph to move the slider. The dashed line is the ceiling from part 1.">点图也能调节滑杆。虚线是第一步算出的上限。</figcaption>
+    </figure>
+    <div class="noise">
+      <div class="level"><label for="vis" data-en="Visibility v">可见度 v</label><output for="vis" id="vText"></output></div>
+      <input type="range" min="0" max="1" step="any" value="0.95" id="vis">
+      <div class="buttons">
+        <button id="zero" data-en="Noise only">纯噪声</button>
+        <button id="edge" data-en="Threshold √3/2">临界 √3/2</button>
+        <button id="ninety" data-en="90% visibility">可见度 90%</button>
+        <button id="one" data-en="Full signal">无噪声</button>
+      </div>
+      <div class="level"><div class="math calculation">S = Tr(PC/4) = (1+v)/2</div><span class="read" id="pass"></span></div>
+      <div class="recipe" id="recipe" aria-live="polite">
+        <h3 id="answer"></h3>
+        <p id="explain"></p>
+        <div id="mix">
+          <div class="weights" aria-hidden="true"><span id="w"></span></div>
+          <div id="fractions" class="tiny"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details>
+    <summary data-en="Prove both sides of the threshold">为什么这条线两侧的答案都能确定？</summary>
+    <p data-en="C has trace 4. For a random equal-brightness input we would need C = 𝔼[zz<sup>†</sup>]. Since G² = 2G and Tr G = 4, the mean transmission must satisfy">C 的迹为 4。若逐次等亮的随机相位模型成立，就必须有 C = 𝔼[zz<sup>†</sup>]。由 G² = 2G、Tr G = 4，平均通过率必须满足</p>
+    <div class="eq">Tr(PC/4) = (1+v)/2 ≤ (2+√3)/4 &nbsp; ⟹ &nbsp; v ≤ v<sub>∗</sub> = √3/2</div>
+    <p data-en="The converse needs a construction for the entire matrix, because matching one reading alone would be too weak. Assemble the four peak settings as columns of Z. All off-diagonal entries of G have magnitude 1/√3, so">反过来，只对上一次读数还不够，要把整个矩阵拼出来。把第一步四个取等相位列并排写成 Z。G 的非对角元模长均为 1/√3，所以</p>
+    <div class="eq">Z = √3 G + (1−√3) I₄<br>
+      ZZ<sup>†</sup> / 4 = (√3/2) G + (1−√3/2) I₄ = C(v<sub>∗</sub>)</div>
+    <p data-en="This is the uniform mixture of the four settings. Independent random signs on the last three paths give I₄. For any v up to the threshold mix those two recipes with weights v/v<sub>∗</sub> and 1−v/v<sub>∗</sub>. The result concerns this line of matrices only.">这正是四组相位等概率混合的结果。后三路分别独立抽取正负号，就得到 I₄。对不超过阈值的 v，把这两种做法按 v/v<sub>∗</sub> 和 1−v/v<sub>∗</sub> 混合即可。这项充要判据仅针对这条矩阵线段。</p>
+  </details>
+</section>
+<section>
+  <h2><span class="no">03</span><span data-en="Let the brightness change from shot to shot">允许每次的亮度不同呢？</span></h2>
+  <p class="lead" data-en="Return to v = 1. Choose a column of G with equal probability and divide it by √2. Keep all its phases. In each shot one path carries half the light, and the others share the rest.">回到 v = 1。等概率抽取 G 的一列，除以 √2，保留这列的全部相位。每一次都有一路分走一半亮度，另外三路平分剩下的一半。</p>
+  <div class="grid2">
+    <figure>
+      <figcaption class="table-title" data-en="Brightness by path · each row is chosen with probability 1/4">每路亮度 · 四种输入各以 1/4 的概率选中</figcaption>
+      <table>
+        <thead><tr><th data-en="Input">输入</th><th data-en="Path 1">路径 1</th><th data-en="Path 2">路径 2</th><th data-en="Path 3">路径 3</th><th data-en="Path 4">路径 4</th></tr></thead>
+        <tbody>
+          <tr><th>1</th><td class="hi">1/2</td><td>1/6</td><td>1/6</td><td>1/6</td></tr>
+          <tr><th>2</th><td>1/6</td><td class="hi">1/2</td><td>1/6</td><td>1/6</td></tr>
+          <tr><th>3</th><td>1/6</td><td>1/6</td><td class="hi">1/2</td><td>1/6</td></tr>
+          <tr><th>4</th><td>1/6</td><td>1/6</td><td>1/6</td><td class="hi">1/2</td></tr>
+        </tbody>
+        <tfoot><tr><th data-en="Mean">平均</th><td>1/4</td><td>1/4</td><td>1/4</td><td>1/4</td></tr></tfoot>
+      </table>
+    </figure>
+    <div>
+      <p data-en="Let xₖ denote these four normalized inputs. Each lies in the range of P, so every shot passes in full. The average reproduces the entire target.">把四种归一化输入记作 xₖ。它们都落在 P 的像空间中，每次都能 100% 通过。平均之后，整个目标矩阵也复现了。</p>
+      <div class="eq">𝔼[xₖ xₖ<sup>†</sup>] = GG<sup>†</sup>/8 = G/4</div>
+      <p class="caption" data-en="Mix in white noise as before to reach any smaller v. Average intensity measurements cannot tell that the four paths were unequal on every shot.">再按原比例混入白噪声，任意更小的 v 也能得到。单看各路平均亮度，看不出每一回都分得不均。</p>
+    </div>
+  </div>
+  <div class="balance">
+    <div class="level"><strong data-en="Least mean departure at the visibility chosen above">当前可见度下最小的平均偏离</strong><output class="read" id="cost"></output></div>
+    <p id="levels" class="caption"></p>
+    <p class="hint" data-en="For a wave x, departure is 1 − (Σ |xⱼ| / 2)². This measures the squared distance to equal intensities in the chordal metric. Change the visibility in step 2 to update the optimum. See §§19–20 in the essay.">对一列单位振幅 x，偏离量为 1 − (Σ |xⱼ| / 2)²，即到最近等亮状态的弦距平方。回到第二步调可见度，读出最省的配方。推导见随笔第 19–20 节。</p>
+  </div>
+  <p class="disc" data-en="<strong>What did we rule out?</strong> Above the threshold, no lottery over phases with equal brightness on every shot reproduces this matrix. Classical waves with changing amplitudes still can. This example assumes an amplitude rule and a filter. It derives neither the Born rule nor a quantum origin for spacetime branching."><strong>究竟排除了什么？</strong> 超过阈值，逐次等亮、只抽相位的模型无法复现这个矩阵。允许振幅变化的经典波照样可以。本实验事先给定了振幅规则和滤波器，既没有推出玻恩规则，也没有证明时空延拓的非唯一性具有量子起源。</p>
+</section>
+<footer><span data-en="Physics notes · All computations run locally.">物理随笔 · 所有计算都在本页完成</span><a href="#top" data-en="Back to top ↑">回到页首 ↑</a></footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const controls = ['a','b','c'].map($);
+const peaks = [...document.querySelectorAll('.peak')];
+const words = [...document.querySelectorAll('[data-en]')].map(el => [el,el.innerHTML,el.dataset.en]);
+const root3 = Math.sqrt(3), threshold = root3 / 2, ceiling = (2 + root3) / 4;
+const settings = [[0,0,0],[0,-90,90],[90,0,-90],[-90,90,0]];
+const colors = ['#056c62','#a84526','#265e91','#73528c'];
+let english = false;
+const tr = (zh,en) => english ? en : zh;
+const percent = (p,n=2) => (100*p).toFixed(n) + '%';
+const fmt = (x,n=3) => (Math.abs(x)<0.5*10**(-n)?0:x).toFixed(n).replace('-', '−');
+const ctext = ([x,y]) => fmt(x,2)+(y < -0.005?' − ':' + ')+fmt(Math.abs(y),2)+'i';
+function phasor(r, angle) {
+  const t = angle * Math.PI / 180;
+  return [r*Math.cos(t),r*Math.sin(t)];
+}
+function drawSum(id, terms) {
+  let svg = '';
+  const u = 38;
+  for(let k=-3;k<=3;k++){
+    const axis = k === 0 ? '#9dada5' : '#e6e9e2';
+    svg += '<path d="M'+k*u+' -114v228M-142 '+k*u+'h284" stroke="'+axis+'" fill="none"/>';
+  }
+  svg += '<g font-size="14" fill="#536662" font-family="Georgia,serif"><text x="121" y="-6">Re</text><text x="6" y="-99">Im</text></g>';
+  let x=0,y=0;
+  for(let j=0;j<terms.length;j++) {
+    const [dx,dy] = terms[j];
+    if(!dx && !dy)continue;
+    const theta = Math.atan2(-dy,dx)*180/Math.PI, d = Math.hypot(dx,dy)*u;
+    svg += '<g transform="translate('+x*u+' '+(-y*u)+') rotate('+theta+')" fill="'+colors[j]+'"><path d="M0 0H'+(d-5)+'" stroke="'+colors[j]+'" stroke-width="3.8"/><path d="M'+d+' 0l-8 -4.5v9Z"/></g>';
+    x+=dx;y+=dy;
+  }
+  const X=x*u,Y=-y*u;
+  svg+='<g stroke="#152f31"><path d="M0 0L'+X+' '+Y+'" stroke-width="2.5" stroke-dasharray="5 3"/><circle r="2.7" fill="#152f31"/><circle cx="'+X+'" cy="'+Y+'" r="4.5" fill="white" stroke-width="2.3"/></g>';
+  $(id).innerHTML=svg;
+  const norm = x*x+y*y;
+  $('v'+id.toLowerCase()).textContent=id+' = '+ctext([x,y]);
+  $('n'+id).textContent='|'+id+'|² = '+fmt(norm,4);
+  return norm;
+}
+function phases() {
+  const angles=controls.map(el=>Number(el.value));
+  controls.forEach((el,i)=>$(el.id+'0').textContent=angles[i]+'°');
+  peaks.forEach((el,k)=>el.setAttribute('aria-pressed',String(settings[k].every((d,i)=>d===angles[i]))));
+  const A = drawSum('A',[[1,0],...angles.map(t=>phasor(1/root3,t))]);
+  const B = drawSum('B',[[0,0],...angles.map((t,i)=>phasor(Math.sqrt(2/3),t+i*120))]);
+  const score=(A+B)/8, gap=ceiling-score;
+  $('score').textContent=percent(score);
+  $('fill').style.width=percent(score,7);
+  $('manual').textContent='S ≈ ('+fmt(A,5)+' + '+fmt(B,5)+') / 8 ≈ '+percent(score,4);
+  const n = (gap*100).toFixed(gap<0.0001?5:3);
+  $('gap').textContent=gap<1e-12?tr('恰好取到上限。','Exactly at the ceiling.'):
+    tr('还差 '+n+' 个百分点。',n+' percentage points below the ceiling.');
+}
+function setAngles(values) {
+  controls.forEach((el,i)=>el.value=values[i]);
+  phases();
+}
+function plot(v,over){
+  const X=x=>58+x*351, Y=y=>247-(y-.5)*420;
+  const cut=X(threshold),height=Y(ceiling);
+  let s='<rect x="58" y="37" width="351" height="210" fill="#f2f6f0"/>'+
+    '<rect x="58" y="37" width="351" height="'+(height-37)+'" fill="#f5e5d7"/>';
+  for(let i=0;i<=5;i++){
+    const y=Y(0.5+i/10),x=X(i/5);
+    s+='<path d="M58 '+y+'H409 M'+x+' 37V247" stroke="#d6ddd4"/>'+
+      '<text x="49" y="'+(y+5)+'" text-anchor="end">'+(50+i*10)+'%</text>'+
+      '<text x="'+x+'" y="268" text-anchor="middle">'+(i/5).toFixed(1)+'</text>';
+  }
+  s+='<path d="M58 37V247H409" stroke="#88998f" fill="none"/>'+
+    '<text x="58" y="22">'+tr('通过率 S','Transmission S')+'</text><text x="422" y="267">v</text>'+
+    '<path d="M58 '+height+'H409 M'+cut+' '+height+'V247" stroke="#a84526" stroke-width="1.8" stroke-dasharray="5 5"/>'+
+    '<text x="69" y="'+(height-7)+'" fill="#a84526">93.30%</text>'+
+    '<text x="'+(cut-9)+'" y="231" text-anchor="end" fill="#a84526">v∗ = √3/2</text>'+
+    '<path d="M58 247L'+cut+' '+height+'" stroke="#056c62" stroke-width="3.5"/>'+
+    '<path d="M'+cut+' '+height+'L409 37" stroke="#a84526" stroke-width="3.5"/>'+
+    '<circle cx="'+cut+'" cy="'+height+'" r="4" fill="#a84526"/>';
+  const x=X(v),y=Y((1+v)/2),color=over?'#a84526':'#056c62';
+  s+='<path d="M58 '+y+'H'+x+'V247" fill="none" stroke="'+color+'" stroke-opacity=".65" stroke-width="1.4"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="7.3" fill="'+color+'" stroke="white" stroke-width="2"/>';
+  $('chart').innerHTML='<g font-family="system-ui, sans-serif" fill="#536662" font-size="14">'+s+'</g>';
+}
+function noise(){
+  const raw=Number($('vis').value), at=Math.abs(raw-threshold)<1e-12;
+  const v=at?threshold:raw, over=v>threshold, score=(1+v)/2;
+  const near=!at && Math.abs(v-threshold)<0.0001;
+  $('vText').textContent=at?'√3/2 ≈ 0.866025':v.toFixed(near?9:5);
+  $('pass').textContent=percent(score,near?6:2);
+  $('pass').style.color=over?'var(--rust)':'var(--teal)';
+  $('recipe').classList.toggle('over',over);
+  $('mix').hidden=over;
+  $('mix').style.display=over?'none':'block';
+  $('answer').textContent=over?tr('超过上限，逐次等亮模型失效','Above the ceiling. Equal brightness fails.'):
+    at?tr('恰在临界点，四组相位就够了','At the threshold. Four phase settings suffice.'):
+    tr('可以用逐次等亮的随机相位复现','Equal brightness and random phases suffice.');
+  if(over){
+    const n = ((score-ceiling)*100).toFixed(near?8:4);
+    $('explain').textContent=tr('目标比第一步的上限高 '+n+' 个百分点。就算每次都取最好的角度，平均值也不够高。','The target exceeds the ceiling by '+n+' percentage points. Even the best choice of phases on every shot falls short.');
+  }else{
+    const q=Math.min(1,v/threshold);
+    $('explain').textContent=tr('以 v/v∗ 的概率等可能抽取第一步的四组取等相位之一。其余时候，后三路各自独立掷硬币，选 0° 或 180°。','With probability v/v∗, draw uniformly from the four peak settings. Otherwise flip three independent coins for phases of 0° or 180° on paths 2–4.');
+    $('w').style.width=percent(q,7);
+    $('fractions').textContent=tr('四组等混 '+percent(q)+'　·　独立相位 '+percent(1-q),'Peak mixture '+percent(q)+' · independent phases '+percent(1-q));
+  }
+  const cost = over ? (Math.sqrt(score*(1-ceiling))-Math.sqrt((1-score)*ceiling))**2 : 0;
+  const high = over ? .5-Math.sqrt(score*(1-score)) : .25;
+  const low = (1-high)/3;
+  $('cost').textContent = cost>0 && cost<0.000005 ? '< 0.001%' : percent(cost,3);
+  $('levels').textContent = over ? tr('轮流让一路占 '+percent(high,3)+'，另外三路各占 '+percent(low,3)+'。用第一步的四组取等相位。','Rotate the brightest path. Give it '+percent(high,3)+' and each of the others '+percent(low,3)+'. Use the four matching peak settings from step 1.') : tr('第二步的配方已经使每一路都占 25%。','The recipe in step 2 keeps every path at 25%.');
+  plot(v,over);
+}
+function setV(v){$('vis').value=String(v);noise()}
+function language(en){
+  english=en;
+  document.documentElement.lang=en?'en':'zh-Hans';
+  for (const [el,zh,eng] of words) el.innerHTML=en?eng:zh;
+  document.title=document.querySelector('h1').textContent;
+  $('zh').setAttribute('aria-pressed',String(!en));
+  $('en').setAttribute('aria-pressed',String(en));
+  phases();noise();
+}
+controls.forEach(el=>el.addEventListener('input',phases));
+peaks.forEach((el,i)=>el.addEventListener('click',()=>setAngles(settings[i])));
+$('random').addEventListener('click',()=>setAngles(controls.map(()=>Math.floor(360*Math.random())-180)));
+$('vis').addEventListener('input',noise);
+$('zero').addEventListener('click',()=>setV(0));
+$('edge').addEventListener('click',()=>setV(threshold));
+$('ninety').addEventListener('click',()=>setV(.9));
+$('one').addEventListener('click',()=>setV(1));
+$('chart').addEventListener('click',e=>{
+  const rect=$('chart').getBoundingClientRect();
+  const v=(440*(e.clientX-rect.left)/rect.width-58)/351;
+  setV(Math.abs(v-threshold)<.012?threshold:Math.min(1,Math.max(0,v)));
+});
+$('zh').addEventListener('click',()=>language(false));
+$('en').addEventListener('click',()=>language(true));
+language(new URLSearchParams(location.search).get('lang')==='en' || location.hash==='#en');
+</script>
+</body>
+</html>

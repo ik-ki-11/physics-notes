@@ -2,6 +2,16 @@
 
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
+## [未来有了，概率从哪儿来？](future-weights/README.md)
+
+把宇宙的过去抄进四本笔记，下一页分开了。我在页边写了四个四分之一。写完就想擦掉。谁说四份笔记得一样重？
+
+[![四条波在一只钟上的读数。零时刻以前完全相同，之后才分开。](future-weights/figures/tails-zh.png)](future-weights/paper-zh.pdf)
+
+量子随机性和经典时空的多种延拓会不会同源？我把这个猜想带到一台四路干涉仪前。每次四路等亮，随便怎样抽相位，最高通过 93.30%。改成平均等亮，普通波就能通过 100%。再算一算，一只读潮汐的探针能多快分清两种未来。思想实验，未经同行评议。
+
+[中文导读](future-weights/README.md) · [中文手稿](future-weights/paper-zh.pdf) · [English guide](future-weights/README.en.md) · [English PDF](future-weights/paper-en.pdf) · [离线实验](https://github.com/ik-ki-11/physics-notes/raw/main/future-weights/experiment.zip) · [数据与复算](future-weights/DATA.md)
+
 ## [能从不确定性的下界，知道世界必须是什么样吗？](uncertainty/README.md)
 
 实验员给我两颗粒子，说他把同一个态独立制备了两次。只看第一颗，他说得通。只看第二颗，也说得通。两颗放在一起，我却能检验他说的那句“独立制备了两次”。
