@@ -15,7 +15,7 @@
 #let cap(it,size:9pt,fill:slate,bold:false)=text(font:head,size:size,weight:if bold {"bold"}else{"regular"},fill:fill,it)
 #let lineb()=line(length:100%,stroke:.55pt+mist)
 #let num(i)=if i < 10 {"0"+str(i)}else{str(i)}
-#set document(title:title,author:"OpenAI Codex",description:bi("从超弦四点振幅反推质量、自旋和耦合的条件与极限","Mass, spin and coupling information in a superstring four-point amplitude"),date:none)
+#set document(title:title,author:"ik-ki-11",description:bi("从超弦四点振幅反推质量、自旋和耦合的条件与极限","Mass, spin and coupling information in a superstring four-point amplitude"),date:none)
 #set page(paper:"jis-b5",margin:(x:16.4mm,top:18.2mm,bottom:17.5mm),
  header:context {
   if counter(page).get().first()>1 {

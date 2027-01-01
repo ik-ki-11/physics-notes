@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+type: software
+message: >-
+  Please cite ik-ki-11 as the project author and maintainer. For an individual
+  note include its title, section, and the commit you used. OpenAI Codex
+  contributed derivations, code and writing. See CITING.md for roles.
+title: "Physics Notes — 物理随笔"
+authors:
+  - name: "ik-ki-11"
+    website: "https://github.com/ik-ki-11"
+repository-code: "https://github.com/ik-ki-11/physics-notes"
+url: "https://github.com/ik-ki-11/physics-notes"
+abstract: >-
+  A personal collection of physics questions, bilingual essays, computational
+  experiments, and reproducible counterexamples. Topics include inverse
+  problems, identifiability, quantum measurements, and gravitational physics.
+  Exploratory notes with substantial AI contributions, without peer review.
+keywords:
+  - inverse problems
+  - identifiability
+  - quantum information
+  - gravitational physics
+  - reproducible research
+  - coherence
+  - cohomology

@@ -16,7 +16,7 @@
 #let txt(body,sz:9.1pt,c:muted,b:false) = text(font:head,size:sz,fill:c,weight:if b {"bold"} else {"regular"},body)
 #let num(n) = if n < 10 {"0"+str(n)} else {str(n)}
 #let divider() = line(length:100%,stroke:.5pt+rule)
-#set document(title:name, author:"OpenAI Codex",date:none,
+#set document(title:name, author:"ik-ki-11",date:none,
   description:bi("一次激励下的几何反演、极小极大误判与有限读数","Inferring a matching from a single launch with a finite observation budget"))
 #set page(width:182mm,height:235mm,margin:(x:16.4mm,top:18.2mm,bottom:17.8mm),
   header:context {

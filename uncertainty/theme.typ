@@ -16,7 +16,7 @@
 #let num(n) = if n < 10 {"0"+str(n)} else {str(n)}
 #let divider() = line(length:100%,stroke:.5pt+rule)
 #let layout(name,short,description,body)={
-set document(title:name, author:"OpenAI Codex",date:none,
+set document(title:name, author:"ik-ki-11",date:none,
   description:description)
 set page(width:182mm,height:224mm,margin:(x:16.4mm,top:18.2mm,bottom:17.8mm),
   header:context {

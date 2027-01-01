@@ -1,5 +1,9 @@
 # 物理随笔
 
+[English](README.en.md) · [按问题查结果与代码](RESULTS.md) · [署名与引用](CITING.md)
+
+项目署名为 [ik-ki-11](https://github.com/ik-ki-11)。我提出问题、选择方向并维护仓库，OpenAI Codex 完成了大量推导、计算及中英文写作。随笔未经同行评议。
+
 我在自学物理。这里记下那些让我想拿纸笔算一算的问题，也把用到的图和代码放在一起。欢迎在 [Issues](https://github.com/ik-ki-11/physics-notes/issues) 里讨论、纠错，或提出更好的例子。
 
 ## [未来有了，概率从哪儿来？](future-weights/README.md)

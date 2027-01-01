@@ -16,7 +16,7 @@
 #let repo = "https://github.com/ik-ki-11/physics-notes/tree/main/geometry-feedback"
 #let intro = "https://github.com/ik-ki-11/physics-notes/tree/main/geometry-lab"
 #let title = bi("把物质的反馈算进去，−1/3 还在吗？","Does −1/3 survive matter backreaction?")
-#set document(title:title,author:"OpenAI Codex",description:bi("闭宇宙中驻波的二阶引力反馈、局部解与晚期标度","Second-order gravitational feedback of standing waves in a closed universe"),date:none)
+#set document(title:title,author:"ik-ki-11",description:bi("闭宇宙中驻波的二阶引力反馈、局部解与晚期标度","Second-order gravitational feedback of standing waves in a closed universe"),date:none)
 #let labeltext(it,sz:9pt,c:soft,bold:false) = text(font:head,size:sz,fill:c,weight:if bold {"bold"}else{"regular"},it)
 #let rule() = line(length:100%,stroke:.55pt+gray)
 #let padzero(n) = if type(n)==str {n} else if n < 10 {"0"+str(n)}else{str(n)}

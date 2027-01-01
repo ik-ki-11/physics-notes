@@ -16,7 +16,7 @@
 #let repo = "https://github.com/ik-ki-11/physics-notes/tree/main/geometry-matter"
 #let intro = "https://github.com/ik-ki-11/physics-notes/tree/main/geometry-feedback"
 #let title = bi("驻波的引力反馈够做暗物质吗？","Can wave feedback supply dark matter?")
-#set document(title:title,author:"OpenAI Codex",description:bi("从局部几何、两种驻波的交叉响应到丰度、结构增长与引力透镜","Local geometry, cross responses of two standing waves and the tests of abundance, growth and lensing"),date:none)
+#set document(title:title,author:"ik-ki-11",description:bi("从局部几何、两种驻波的交叉响应到丰度、结构增长与引力透镜","Local geometry, cross responses of two standing waves and the tests of abundance, growth and lensing"),date:none)
 #let labeltext(it,sz:9pt,c:soft,bold:false) = text(font:head,size:sz,fill:c,weight:if bold {"bold"}else{"regular"},it)
 #let rule() = line(length:100%,stroke:.55pt+gray)
 #let padzero(n) = if type(n)==str {n} else if n < 10 {"0"+str(n)}else{str(n)}

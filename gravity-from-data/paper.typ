@@ -16,7 +16,7 @@
 #let repo = "https://github.com/ik-ki-11/physics-notes/tree/main/gravity-from-data"
 #let intro = "https://github.com/ik-ki-11/physics-notes/tree/main/geometry-matter"
 #let title = bi("只凭有限观测，能反推出引力方程吗？","Can finite observations recover gravity?")
-#set document(title:title,author:"OpenAI Codex",description:bi("从十三条宇宙距离、四个时钟到局部观察者的换算关系","Thirteen distances, four clocks and the consistency of local observers"),date:none)
+#set document(title:title,author:"ik-ki-11",description:bi("从十三条宇宙距离、四个时钟到局部观察者的换算关系","Thirteen distances, four clocks and the consistency of local observers"),date:none)
 #let labeltext(it,sz:9pt,c:soft,bold:false) = text(font:head,size:sz,fill:c,weight:if bold {"bold"}else{"regular"},it)
 #let rule() = line(length:100%,stroke:.55pt+gray)
 #let padzero(n) = if type(n)==str {n} else if n < 10 {"0"+str(n)}else{str(n)}

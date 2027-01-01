@@ -15,7 +15,7 @@
 #let cap(it,size:9pt,fill:slate,bold:false)=text(font:head,size:size,weight:if bold {"bold"}else{"regular"},fill:fill,it)
 #let lineb()=line(length:100%,stroke:.55pt+mist)
 #let num(i)=if i < 10 {"0"+str(i)}else{str(i)}
-#set document(title:title,author:"OpenAI Codex",description:bi("从一次自然涨落记录联合推断几何和动力学","Joint inference of geometry and dynamics from passive observations"),date:none)
+#set document(title:title,author:"ik-ki-11",description:bi("从一次自然涨落记录联合推断几何和动力学","Joint inference of geometry and dynamics from passive observations"),date:none)
 #set page(width:182mm,height:235mm,margin:(x:16.4mm,top:18.2mm,bottom:17.5mm),
  header:context {
   if counter(page).get().first()>1 {

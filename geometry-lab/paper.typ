@@ -16,7 +16,7 @@
 #let repo = "https://github.com/ik-ki-11/physics-notes/tree/main/geometry-lab"
 #let intro = "https://github.com/ik-ki-11/physics-notes/tree/main/standing-wave-notes"
 #let title = bi("从驻波到曲率，量子涨落能留下多少引力？","From standing waves to curvature and gravitational backreaction")
-#set document(title:title,author:"OpenAI Codex",description:bi("黎曼空间的张量代价与闭宇宙中的量子应力涨落","Tensor prices on Riemannian spaces and quantum stress fluctuations in a closed universe"),date:none)
+#set document(title:title,author:"ik-ki-11",description:bi("黎曼空间的张量代价与闭宇宙中的量子应力涨落","Tensor prices on Riemannian spaces and quantum stress fluctuations in a closed universe"),date:none)
 #let labeltext(it,sz:9pt,c:soft,bold:false) = text(font:head,size:sz,fill:c,weight:if bold {"bold"}else{"regular"},it)
 #let rule() = line(length:100%,stroke:.55pt+gray)
 #let padzero(n) = if type(n)==str {n} else if n < 10 {"0"+str(n)}else{str(n)}
